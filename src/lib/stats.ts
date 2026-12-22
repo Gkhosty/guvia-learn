@@ -45,3 +45,22 @@ export function buckets(sessions: Session[], period: Period, device: Device, lim
       count: list.length,
     }));
 }
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+/** Temps enregistré depuis minuit (heure de l'appareil). */
+export const todayMs = (sessions: Session[], now: number) => totalMs(sessions.filter((s) => dayKey(new Date(s.ts)) === dayKey(new Date(now))));
+
+/** Jours consécutifs avec au moins une séance. La série tient encore tant que la journée en cours n'est pas finie. */
+export function streak(sessions: Session[], now: number): number {
+  const days = new Set(sessions.map((s) => dayKey(new Date(s.ts))));
+  const cursor = new Date(now);
+  cursor.setHours(12, 0, 0, 0); // midi : les changements d'heure ne décalent pas le jour
+  if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let count = 0;
+  while (days.has(dayKey(cursor))) {
+    count++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}

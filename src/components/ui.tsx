@@ -69,9 +69,9 @@ export function BarChart({ title, data, unit }: { title: string; data: { label: 
         <ul className="flex h-40 items-end gap-1">
           {data.map((d) => (
             <li key={d.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={`${d.label} : ${d.value} ${unit}`}>
-              <span className="text-[10px] tabular-nums">{d.value}</span>
+              <span className="text-xs tabular-nums">{d.value}</span>
               <span className="w-full max-w-10 rounded-t bg-indigo-500" style={{ height: `${(d.value / max) * 70}%` }} />
-              <span className="muted w-full truncate text-center !text-[10px]">{d.label}</span>
+              <span className="muted w-full truncate text-center !text-xs">{d.label}</span>
               <span className="sr-only">{unit}</span>
             </li>
           ))}

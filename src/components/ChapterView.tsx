@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Course, Section } from '@/lib/types';
-import { Blocks } from './Blocks';
+import { LessonSections } from './LessonSections';
 import { Header } from './ui';
 
 /** Identifiants : `ch3` (B2), `a2-m1-intro` ou `a2-m1-s3` (livrets). */
@@ -23,53 +23,25 @@ export const chapterIds = (course: Course): string[] => course.documents
   ? course.chapters.flatMap((c) => [`${c.id}-intro`, ...course.rules.filter((r) => r.chapter === c.id).map((_, i) => `${c.id}-s${i + 1}`)])
   : [...new Set(course.sections.map((s) => s.chapter))];
 
-const pagesOf = (s: Section) => [...new Set(s.blocks.map((b) => b.page))];
+export interface LessonLink { id: string; title: string }
 
-/** Pages du livret telles qu'imprimées : la mise en page (colonnes, tableaux, schémas) est conservée. */
-function BookletPages({ doc, pages }: { doc: string; pages: (number | undefined)[] }) {
-  return (
-    <div className="space-y-3">
-      {pages.map((page) => (
-        <a key={page} href={`/livrets/${doc}/${page}.webp`} target="_blank" rel="noopener" className="block">
-          {/* eslint-disable-next-line @next/next/no-img-element -- export statique, images déjà optimisées */}
-          <img
-            src={`/livrets/${doc}/${page}.webp`}
-            alt={`Page ${page} du livret ${doc.toUpperCase()}`}
-            width={1100}
-            height={1556}
-            loading="lazy"
-            className="h-auto w-full rounded border border-slate-200 bg-white"
-          />
-        </a>
-      ))}
-    </div>
+export function ChapterView({ id, title, sections, previous, next }: { id: string; title: string; sections: Section[]; previous?: LessonLink; next?: LessonLink }) {
+  const link = (target: LessonLink, label: string, primary = false) => (
+    <Link href={`/bibliotheque/${target.id}`} className={`${primary ? 'btn-primary ml-auto' : 'btn'} !h-auto max-w-full flex-col !items-start py-2 text-left`}>
+      <span className="text-xs">{label}</span><span>{target.title}</span>
+    </Link>
   );
-}
-
-export function ChapterView({ title, sections }: { title: string; sections: Section[] }) {
   return (
     <>
       <Link href="/bibliotheque" className="btn mb-3">← Chapitres</Link>
       <Header title={title} />
-      {sections.map((s) => (
-        <section key={s.id} className="card mb-3">
-          {s.title !== title && <h2 className="mb-2 font-semibold">{s.title}</h2>}
-          <p className="muted mb-2 !text-xs">{s.doc ? s.doc.toUpperCase() : 'PDF'} p. {pagesOf(s).join('–')}</p>
-          {s.doc ? (
-            <>
-              <BookletPages doc={s.doc} pages={pagesOf(s)} />
-              <details className="mt-3">
-                <summary className="cursor-pointer font-medium">Version texte</summary>
-                <div className="mt-2">
-                  <Blocks blocks={s.blocks} />
-                </div>
-              </details>
-            </>
-          ) : (
-            <Blocks blocks={s.blocks} />
-          )}
-        </section>
-      ))}
+      <LessonSections key={id} path={`/bibliotheque/${id}`} title={title} sections={sections} />
+      {(previous || next) && (
+        <nav aria-label="Leçons voisines" className="flex flex-wrap justify-between gap-2">
+          {previous && link(previous, '← Précédent')}
+          {next && link(next, 'Suivant →', true)}
+        </nav>
+      )}
     </>
   );
 }

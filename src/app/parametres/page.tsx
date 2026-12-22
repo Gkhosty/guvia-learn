@@ -48,6 +48,10 @@ export default function SettingsPage() {
         <Tabs label="Clavier" value={settings.device} onChange={(device) => updateSettings({ device })} options={[['auto', 'Détection auto'], ['physique', 'Physique'], ['tactile', 'Tactile']]} />
       </section>
       <section className="card mb-3 space-y-3">
+        <h2 className="font-semibold">Objectif du jour</h2>
+        <Tabs label="Minutes par jour" value={settings.goalMinutes} onChange={(goalMinutes) => updateSettings({ goalMinutes })} options={[[5, '5 min'], [10, '10 min'], [20, '20 min'], [30, '30 min']]} />
+      </section>
+      <section className="card mb-3 space-y-3">
         <h2 className="font-semibold">Voix de la dictée</h2>
         <select aria-label="Voix française" value={settings.voice} onChange={(e) => updateSettings({ voice: e.target.value })} className="field">
           <option value="">{speech.voices.length ? 'Voix française par défaut' : 'Aucune voix française détectée'}</option>

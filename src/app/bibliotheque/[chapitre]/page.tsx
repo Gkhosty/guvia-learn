@@ -23,5 +23,9 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapit
   const { chapitre } = await params;
   const content = chapterContent(courseOf(chapitre), chapitre);
   if (!content.sections.length) notFound();
-  return <ChapterView {...content} />;
+  const course = courseOf(chapitre);
+  const ids = chapterIds(course);
+  const index = ids.indexOf(chapitre);
+  const neighbour = (id: string | undefined) => (id ? { id, title: chapterContent(course, id).title } : undefined);
+  return <ChapterView id={chapitre} {...content} previous={neighbour(ids[index - 1])} next={neighbour(ids[index + 1])} />;
 }

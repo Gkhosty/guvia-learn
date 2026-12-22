@@ -43,6 +43,7 @@ export default function AboutPage() {
       <section className="card">
         <h2 className="font-semibold">Sources pédagogiques</h2>
         <p className="mt-1">A2 : « Livret d’autonomie FLE A2 », modules 1 à 4, Emmaüs Solidarité. B1 : « Objectif B1 », cahiers 1 à 4, Emmaüs Solidarité. B2 : « Cours DELF B2 – Guide de préparation ». Les contenus restent la propriété de leurs auteurs.</p>
+        <Link href="/couverture" className="btn mt-3">Rapport de couverture des contenus</Link>
       </section>
     </>
   );

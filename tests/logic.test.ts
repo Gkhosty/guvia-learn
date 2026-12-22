@@ -12,7 +12,7 @@ import type { Course } from '@/lib/types';
 import { mergeProgress, parseBackup, restore } from '@/lib/progress';
 import { segment } from '@/lib/speech';
 import { buildCards, statusOf } from '@/lib/srs';
-import { buckets, typingStats } from '@/lib/stats';
+import { buckets, streak, todayMs, typingStats } from '@/lib/stats';
 import { isSyncRequest, migrate, sync, type Query } from '@/lib/sync-server';
 import { countKeystrokes, wordSpans, wpm } from '@/lib/typing';
 import type { Attempt, Session } from '@/lib/types';
@@ -180,5 +180,23 @@ describe('niveaux A2/B1', () => {
     expect(isSession({ ...old, level: 'a2' })).toBe(true);
     expect(isSession({ ...old, level: 5 })).toBe(false);
     expect(levelOfSession({})).toBe('b2');
+  });
+});
+
+describe('série de jours et temps du jour', () => {
+  const at = (day: number, hour = 10) => new Date(2026, 2, day, hour).getTime();
+  const session = (ts: number): Session => ({ id: String(ts), ts, mode: 'dictee', durationMs: 60_000, device: 'tactile', wpm: null, accuracy: 100, wordsCorrect: 1, errorCount: 0 });
+
+  it('compte les jours consécutifs, même à travers le changement d’heure', () => {
+    const sessions = [27, 28, 29, 30].map((d) => session(at(d)));
+    expect(streak(sessions, at(30, 23))).toBe(4);
+    expect(streak(sessions, at(31, 1))).toBe(4);
+  });
+  it('retombe à zéro après un jour complet sans séance', () => {
+    expect(streak([session(at(10))], at(12))).toBe(0);
+    expect(streak([], at(12))).toBe(0);
+  });
+  it('additionne seulement les séances du jour', () => {
+    expect(todayMs([session(at(11, 23)), session(at(12, 0)), session(at(12, 9))], at(12, 20))).toBe(120_000);
   });
 });

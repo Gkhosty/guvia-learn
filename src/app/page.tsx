@@ -7,7 +7,7 @@ import summary from '@/data/summary.json';
 import { APP_NAME, TAGLINE } from '@/lib/brand';
 import { AVAILABLE, LEVELS, levelInfo, levelOfItem, levelOfSession, type AvailableLevel } from '@/lib/levels';
 import { buildCards, statusOf } from '@/lib/srs';
-import { formatDuration, meanAccuracy, totalMs } from '@/lib/stats';
+import { formatDuration, meanAccuracy, streak, todayMs, totalMs } from '@/lib/stats';
 import { useStore } from '@/lib/store';
 import type { Mode } from '@/lib/types';
 
@@ -37,6 +37,10 @@ export default function HomePage() {
   };
   const due = (level: AvailableLevel) => [...cards].filter(([id, c]) => levelOfItem(id) === level && statusOf(c, now) === 'a-reviser').length;
   const last = sessions.at(-1);
+  const lesson = settings.lastLesson;
+  const newcomer = !attempts.length && !sessions.length && !lesson;
+  const minutes = Math.floor(todayMs(sessions, now) / 60000);
+  const days = streak(sessions, now);
   const recommendations = AVAILABLE.map((level) => {
     const count = due(level);
     const next = SUMMARY[level].rules.find((r) => !r.exercises.some((id) => seen.has(id)));
@@ -46,16 +50,32 @@ export default function HomePage() {
   return (
     <>
       <section className="rounded-2xl bg-[#05060a] p-5 text-center text-white">
-        <Logo className="mx-auto w-48 sm:w-60" />
+        <Logo className={`mx-auto ${newcomer ? 'w-48 sm:w-60' : 'w-28 sm:w-36'}`} />
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{APP_NAME}</h1>
         <p className="mt-1 text-slate-300">{TAGLINE}</p>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400">Frappe, dictée, vocabulaire, grammaire et révision espacée, à partir de supports de cours organisés par niveau.</p>
-        {last && (
-          <button type="button" className="btn-primary mt-4" onClick={() => open(levelOfSession(last), MODES[last.mode][0])}>
-            ▶ Reprendre : {levelOfSession(last).toUpperCase()} · {MODES[last.mode][1]}
-          </button>
-        )}
+        {newcomer && <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400">Frappe, dictée, vocabulaire, grammaire et révision espacée, à partir de supports de cours organisés par niveau.</p>}
+        <div className="mt-4 flex flex-wrap justify-center gap-2 empty:hidden">
+          {lesson && <Link href={lesson.path} className="btn-primary !h-auto py-2">Reprendre ma leçon : {lesson.title}</Link>}
+          {last && (
+            <button type="button" className={lesson ? 'btn !border-slate-600 !bg-transparent !text-white' : 'btn-primary'} onClick={() => open(levelOfSession(last), MODES[last.mode][0])}>
+              Reprendre : {levelOfSession(last).toUpperCase()} · {MODES[last.mode][1]}
+            </button>
+          )}
+        </div>
       </section>
+
+      {!newcomer && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="card">
+            <Progress label="Objectif du jour (minutes)" value={Math.min(minutes, settings.goalMinutes)} total={settings.goalMinutes} />
+            <p className="muted mt-2">{minutes >= settings.goalMinutes ? 'Objectif atteint. Bravo !' : 'Les exercices comptent, pas la lecture des leçons.'}</p>
+          </div>
+          <div className="card">
+            <p className="text-2xl font-bold">{days} {days > 1 ? 'jours' : 'jour'}</p>
+            <p className="muted">{days ? 'de suite avec une séance' : 'Fais une séance pour commencer une série.'}</p>
+          </div>
+        </div>
+      )}
 
       <h2 className="mt-6 mb-2 text-lg font-semibold">Choisis ton niveau</h2>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -77,6 +97,7 @@ export default function HomePage() {
         ))}
       </ul>
 
+      {!newcomer && (<>
       <h2 className="mt-6 mb-2 text-lg font-semibold">Recommandé pour toi</h2>
       <ul className="space-y-2">
         {recommendations.map(({ level, count, next }) => (
@@ -107,6 +128,7 @@ export default function HomePage() {
           ))}
         </ul>
       )}
+      </>)}
     </>
   );
 }

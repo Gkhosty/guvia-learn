@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { Icon } from '@/components/Icon';
 import { BarChart, Header, Progress, Stat, Tabs } from '@/components/ui';
 import type { Content } from '@/lib/content';
 import { AllContents } from '@/lib/content-loader';
@@ -70,9 +71,9 @@ function Dashboard({ contents }: { contents: Content[] }) {
       <div className="mb-4 space-y-3">
         <Tabs label="Niveau affiché" value={scope} onChange={setScope} options={[['global', 'Global'], ...AVAILABLE.map((l): [Scope, string] => [l, l.toUpperCase()])]} />
         <div className="flex flex-wrap gap-2">
-          <Link href="/revision" className="btn-primary">🔁 Réviser</Link>
-          <Link href="/frappe" className="btn">⌨️ Taper</Link>
-          <Link href="/dictee" className="btn">🎧 Dictée</Link>
+          <Link href="/revision" className="btn-primary"><Icon name="repeat" />Réviser</Link>
+          <Link href="/frappe" className="btn"><Icon name="keyboard" />Taper</Link>
+          <Link href="/dictee" className="btn"><Icon name="headphones" />Dictée</Link>
         </div>
       </div>
       {perLevel.map((p) => (

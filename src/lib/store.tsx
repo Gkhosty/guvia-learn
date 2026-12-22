@@ -4,8 +4,9 @@ import { isAvailable, type AvailableLevel } from './levels';
 import { effectiveTs, EMPTY, isSession, mergeProgress, restore } from './progress';
 import type { Attempt, Device, Progress, Session } from './types';
 
-export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; level: AvailableLevel }
-const DEFAULTS: Settings = { theme: 'auto', rate: 0.9, voice: '', device: 'auto', level: 'b2' };
+export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; level: AvailableLevel;
+  lessonView: 'page' | 'texte'; goalMinutes: number; lastLesson: { path: string; title: string } | null }
+const DEFAULTS: Settings = { theme: 'auto', rate: 0.9, voice: '', device: 'auto', level: 'b2', lessonView: 'page', goalMinutes: 10, lastLesson: null };
 const SETTINGS_KEY = 'fr-b2-settings';
 
 type StoreName = 'attempts' | 'sessions' | 'meta';
@@ -169,9 +170,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(async () => {
     await save({ ...EMPTY, resetAt: Date.now() });
+    updateSettings({ lastLesson: null });
     await refresh();
     channel.current?.postMessage('update');
-  }, [refresh]);
+  }, [refresh, updateSettings]);
 
   const value = useMemo(
     () => ({ ready, error, progress, settings, device, addAttempt, addSession, saveSession, updateSettings, importProgress, reset }),

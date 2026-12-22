@@ -7,7 +7,7 @@ BASE = os.environ.get('BASE_URL', 'http://localhost:3000')
 SHOTS = Path(__file__).parent / 'captures'
 SHOTS.mkdir(exist_ok=True)
 ROUTES = ['/', '/frappe', '/dictee', '/revision', '/vocabulaire', '/grammaire', '/bibliotheque', '/bibliotheque/ch2',
-          '/bibliotheque/a2-m1-s1', '/bibliotheque/b1-m2-s3', '/tableau-de-bord', '/historique', '/couverture', '/a-propos', '/parametres']
+          '/bibliotheque/a2-m1-s1', '/bibliotheque/b1-m2-s3', '/tableau-de-bord', '/historique', '/couverture', '/a-propos', '/parametres', '/entrainement', '/confidentialite', '/accessibilite']
 VIEWPORTS = {'ordinateur': (1366, 850, False), 'tablette': (820, 1180, True), 'mobile': (390, 844, True), 'mobile-paysage': (844, 390, True)}
 results = []
 
@@ -289,6 +289,41 @@ with sync_playwright() as p:
     check('séance abîmée : entrée supprimée', page.evaluate("localStorage.getItem('fr-b2-serie-grammaire')") is None)
     check('ancienne clé de synchro effacée', 'secret' not in page.evaluate("localStorage.getItem('fr-b2-settings')"))
     check('lot 1 : aucune erreur JavaScript', not errors, str(errors[:3]))
+
+    # ---------- Refonte : accueil, leçons, navigation ----------
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, locale='fr-FR')
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(BASE + '/')
+    expect(page.locator('h1')).to_be_visible()
+    check('nouvel apprenant : aucun chiffre à zéro', page.get_by_text('Objectif du jour').count() == 0 and page.get_by_text('Dernières séances').count() == 0)
+
+    page.goto(BASE + '/bibliotheque/a2-m1-s1')
+    check('leçon : page du livret par défaut', vu(page.get_by_alt_text('Page 5 du livret A2-M1')))
+    page.get_by_role('button', name='Texte', exact=True).click()
+    expect(page.locator('main img')).to_have_count(0)
+    page.reload()
+    expect(page.get_by_role('button', name='Texte', exact=True)).to_have_attribute('aria-pressed', 'true')
+    check('leçon : choix « Texte » conservé', True)
+    page.get_by_role('navigation', name='Leçons voisines').get_by_role('link', name='Suivant').click()
+    expect(page.get_by_role('heading', level=1)).to_contain_text('Séance 2')
+    check('leçon : séance suivante', True)
+
+    page.goto(BASE + '/')
+    page.get_by_role('link', name='Reprendre ma leçon').click()
+    expect(page.get_by_role('heading', level=1)).to_contain_text('Séance 2')
+    check('accueil : reprise de la dernière leçon', True)
+
+    mobile = page.get_by_role('navigation', name='Navigation mobile')
+    mobile.get_by_role('link', name='Exercices').click()
+    expect(page.get_by_role('heading', level=1)).to_have_text('Exercices')
+    mobile.get_by_role('button', name='Plus').click()
+    check('menu « Plus » ouvert', vu(mobile.get_by_role('link', name='Paramètres')))
+    page.keyboard.press('Escape')
+    expect(mobile.get_by_role('link', name='Paramètres')).to_have_count(0)
+    check('menu « Plus » fermé par Échap', True)
+    check('refonte : aucune erreur JavaScript', not errors, str(errors[:3]))
 
     browser.close()
 
