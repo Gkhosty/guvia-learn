@@ -11,6 +11,15 @@ ROUTES = ['/', '/frappe', '/dictee', '/revision', '/vocabulaire', '/grammaire', 
 VIEWPORTS = {'ordinateur': (1366, 850, False), 'tablette': (820, 1180, True), 'mobile': (390, 844, True), 'mobile-paysage': (844, 390, True)}
 results = []
 
+
+def vu(locator):
+    """Attend l'affichage (un contrôle immédiat échoue au hasard sur une machine lente)."""
+    try:
+        expect(locator).to_be_visible()
+        return True
+    except AssertionError:
+        return False
+
 def check(name, ok, detail=''):
     results.append(ok)
     print(('OK   ' if ok else 'ÉCHEC'), name, detail)
@@ -52,6 +61,8 @@ with sync_playwright() as p:
     # Frappe : une faute corrigée reste comptée, la phrase suivante apparaît.
     page.goto(BASE + '/frappe')
     page.get_by_role('button', name='Sans limite').click()
+    expect(page.get_by_role('button', name='Sans limite')).to_have_attribute('aria-pressed', 'true')
+    page.wait_for_timeout(500)  # le changement de durée tire une nouvelle phrase
     target = page.get_by_test_id('cible').text_content()
     box = page.get_by_label('Recopie la phrase')
     box.press_sequentially('#')
@@ -78,12 +89,12 @@ with sync_playwright() as p:
     page.get_by_label('Réponse 1').fill('pleuvait')
     page.get_by_label('Réponse 2').fill('suis sorti')
     page.get_by_role('button', name='Valider').click()
-    check('grammaire : bonne réponse reconnue', page.get_by_text('✅ Correct').is_visible())
+    check('grammaire : bonne réponse reconnue', vu(page.get_by_text('✅ Correct')))
     page.get_by_role('button', name='Suivant').click()
     page.get_by_label('Réponse 1').fill('sommes arrivé')
     page.get_by_label('Réponse 2').fill('avait commencé')
     page.get_by_role('button', name='Valider').click()
-    check('grammaire : erreur détaillée', page.get_by_text('Mot oublié').is_visible())
+    check('grammaire : erreur détaillée', vu(page.get_by_text('Mot oublié')))
 
     # Dictée : la phrase ne doit pas apparaître avant validation.
     page.goto(BASE + '/dictee')
@@ -161,7 +172,7 @@ with sync_playwright() as p:
     })""")
     page.goto(BASE + '/')
     expect(page.locator('h1')).to_have_text('Guvia Learn')
-    check('ancienne séance affichée en B2', page.get_by_role('button', name='Reprendre : B2 · Dictée').is_visible())
+    check('ancienne séance affichée en B2', vu(page.get_by_role('button', name='Reprendre : B2 · Dictée')))
     check('C1 et C2 « Bientôt disponible » et désactivés', page.get_by_text('Bientôt disponible').count() == 2
           and page.get_by_role('button', name='C1').is_disabled() and page.get_by_role('button', name='C2').is_disabled())
     check('accueil : logo chargé', page.get_by_alt_text('Logo Guvia').evaluate('i => i.complete && i.naturalWidth > 0'))
@@ -172,22 +183,22 @@ with sync_playwright() as p:
     page.goto(BASE + '/grammaire')
     switch('A2')
     page.get_by_role('button', name='S1 · Les verbes pronominaux au présent').click()
-    check('A2 : règle et source affichées', page.get_by_text('A2-M1 p.').first.is_visible())
+    check('A2 : règle et source affichées', vu(page.get_by_text('A2-M1 p.').first))
     page.get_by_role('button', name='Vrai', exact=True).click()
-    check('A2 : Vrai/Faux corrigé', page.get_by_text('✅ Correct').is_visible())
+    check('A2 : Vrai/Faux corrigé', vu(page.get_by_text('✅ Correct')))
     for _ in range(4):
         page.get_by_role('button', name='Suivant').click()
         if page.locator('form, .card').get_by_role('button', name='me lève', exact=True).count():
             break
         page.get_by_role('button', name='Vrai', exact=True).click()
     page.get_by_role('button', name='lève', exact=True).click()
-    check('A2 : mauvais choix signalé', page.get_by_text('La bonne réponse : me lève').is_visible())
+    check('A2 : mauvais choix signalé', vu(page.get_by_text('La bonne réponse : me lève')))
 
     switch('B1')
     page.get_by_role('button', name='S1 · Passé composé ou imparfait ?').click()
-    check('B1 : texte à lire affiché', page.get_by_text('MON PREMIER JOUR EN FRANCE').first.is_visible())
+    check('B1 : texte à lire affiché', vu(page.get_by_text('MON PREMIER JOUR EN FRANCE').first))
     page.get_by_role('button', name='Faux', exact=True).click()
-    check('B1 : Vrai/Faux corrigé', page.get_by_text('✅ Correct').is_visible())
+    check('B1 : Vrai/Faux corrigé', vu(page.get_by_text('✅ Correct')))
 
     for level in ['A2', 'B1']:
         switch(level)
@@ -195,7 +206,7 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Paragraphes').click()
         page.get_by_label('Écris ce que tu entends').fill('test')
         page.get_by_label('Écris ce que tu entends').press('Enter')
-        check(f'{level} : dictée de paragraphe corrigée', page.get_by_text('Réponse correcte').is_visible())
+        check(f'{level} : dictée de paragraphe corrigée', vu(page.get_by_text('Réponse correcte')))
         page.goto(BASE + '/vocabulaire')
         page.get_by_role('button', name='Exercices').click()
         page.get_by_role('button', name='Reconnaître').click()
@@ -209,7 +220,7 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Mots simples').click()
         page.get_by_label('Recopie la phrase').press_sequentially('ab')
         page.get_by_role('button', name='Terminer').click()
-        check(f'{level} : frappe enregistrée', page.get_by_text('Séance enregistrée').is_visible())
+        check(f'{level} : frappe enregistrée', vu(page.get_by_text('Séance enregistrée')))
 
     page.goto(BASE + '/tableau-de-bord')
     scope = page.get_by_role('group', name='Niveau affiché')
