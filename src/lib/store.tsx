@@ -2,11 +2,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isAvailable, type AvailableLevel } from './levels';
 import { effectiveTs, EMPTY, isSession, mergeProgress, restore } from './progress';
-import type { SyncResponse } from './sync-server';
 import type { Attempt, Device, Progress, Session } from './types';
 
-export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; syncKey: string; level: AvailableLevel }
-const DEFAULTS: Settings = { theme: 'auto', rate: 0.9, voice: '', device: 'auto', syncKey: '', level: 'b2' };
+export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; level: AvailableLevel }
+const DEFAULTS: Settings = { theme: 'auto', rate: 0.9, voice: '', device: 'auto', level: 'b2' };
 const SETTINGS_KEY = 'fr-b2-settings';
 
 type StoreName = 'attempts' | 'sessions' | 'meta';
@@ -39,7 +38,12 @@ export const PENDING_PREFIX = 'fr-b2-serie-';
 /** Récupère les séances interrompues (onglet fermé, rechargement) avant d'avoir été enregistrées. */
 async function recoverPending() {
   for (const key of Object.keys(localStorage).filter((k) => k.startsWith(PENDING_PREFIX))) {
-    const session: unknown = JSON.parse(localStorage.getItem(key)!);
+    let session: unknown;
+    try {
+      session = JSON.parse(localStorage.getItem(key)!);
+    } catch {
+      session = null; // entrée abîmée : irrécupérable, elle est supprimée ci-dessous
+    }
     if (isSession(session)) await tx('sessions', 'readwrite', (s) => void s.put(session));
     localStorage.removeItem(key);
   }
@@ -79,7 +83,6 @@ interface Store {
   updateSettings: (s: Partial<Settings>) => void;
   importProgress: (p: Progress) => Promise<void>;
   reset: () => Promise<void>;
-  synchronize: () => Promise<void>;
 }
 const Context = createContext<Store | null>(null);
 
@@ -103,6 +106,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCoarse(window.matchMedia('(pointer: coarse)').matches);
     try {
       const stored = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') };
+      // Ancienne clé de synchronisation : ce secret ne doit pas rester dans le navigateur.
+      if ('syncKey' in stored) {
+        delete stored.syncKey;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(stored));
+      }
       setSettings(isAvailable(stored.level) ? stored : { ...stored, level: DEFAULTS.level });
     } catch {
       setSettings(DEFAULTS);
@@ -161,41 +169,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(async () => {
     await save({ ...EMPTY, resetAt: Date.now() });
-    await tx('meta', 'readwrite', (s) => { s.delete('cursor'); s.delete('pushed'); });
     await refresh();
     channel.current?.postMessage('update');
   }, [refresh]);
 
-  const synchronize = useCallback(async () => {
-    const local = await load();
-    const pushed = new Set(await tx<string[] | undefined>('meta', 'readonly', (s) => s.get('pushed')));
-    let cursor = (await tx<number | undefined>('meta', 'readonly', (s) => s.get('cursor'))) ?? 0;
-    const attempts = local.attempts.filter((x) => !pushed.has(x.id));
-    const sessions = local.sessions.filter((x) => !pushed.has(x.id));
-    let more = true;
-    for (let i = 0; more || i < attempts.length || i < sessions.length; i += 500) {
-      const batch = { attempts: attempts.slice(i, i + 500), sessions: sessions.slice(i, i + 500) };
-      const res = await fetch('/api/sync', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${settings.syncKey}` },
-        body: JSON.stringify({ resetAt: local.resetAt, cursor, ...batch }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message ?? `Erreur ${res.status}`);
-      const remote = data as SyncResponse;
-      await save(mergeProgress(await load(), remote));
-      [...batch.attempts, ...batch.sessions, ...remote.attempts, ...remote.sessions].forEach((x) => pushed.add(x.id));
-      cursor = remote.cursor;
-      more = remote.more;
-      await tx('meta', 'readwrite', (s) => { s.put([...pushed], 'pushed'); s.put(cursor, 'cursor'); });
-    }
-    await refresh();
-    channel.current?.postMessage('update');
-  }, [settings.syncKey, refresh]);
-
   const value = useMemo(
-    () => ({ ready, error, progress, settings, device, addAttempt, addSession, saveSession, updateSettings, importProgress, reset, synchronize }),
-    [ready, error, progress, settings, device, addAttempt, addSession, saveSession, updateSettings, importProgress, reset, synchronize],
+    () => ({ ready, error, progress, settings, device, addAttempt, addSession, saveSession, updateSettings, importProgress, reset }),
+    [ready, error, progress, settings, device, addAttempt, addSession, saveSession, updateSettings, importProgress, reset],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

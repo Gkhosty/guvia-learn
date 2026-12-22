@@ -12,7 +12,7 @@
     "dev": "next dev",
     "prebuild": "npm run content",
     "build": "next build",
-    "start": "next start",
+    "start": "python3 scripts/serve.py",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "python3 e2e/smoke.py"

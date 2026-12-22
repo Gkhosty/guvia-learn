@@ -3,7 +3,7 @@ import { Logo } from '@/components/Brand';
 import { Header } from '@/components/ui';
 import { APP_NAME, TAGLINE } from '@/lib/brand';
 
-export const metadata = { title: `À propos · ${APP_NAME}` };
+export const metadata = { title: 'À propos' };
 
 const SECTIONS: [string, string][] = [
   ['Ce qu’est Guvia Learn', 'Une application web d’entraînement au français : lecture des supports de cours, exercices corrigés, dictée, vitesse de frappe, vocabulaire et révision espacée.'],

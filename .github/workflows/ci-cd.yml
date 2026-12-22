@@ -1,6 +1,6 @@
 name: CI/CD
 
-# Chaque push : vérification (types, tests, build) puis déploiement sur Cloudflare Pages.
+# Chaque push : vérification (types, tests, build, navigateur) puis déploiement sur Cloudflare Pages.
 # main → production ; autre branche → URL d'aperçu. Les pull requests sont seulement vérifiées.
 on:
   push:
@@ -31,6 +31,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+      - name: Parcours navigateur
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+          npm start > /dev/null &
+          timeout 30 bash -c 'until curl -sf http://localhost:3000 > /dev/null; do sleep 1; done'
+          npm run test:e2e
 
       - name: Déploiement Cloudflare Pages
         if: github.event_name != 'pull_request'

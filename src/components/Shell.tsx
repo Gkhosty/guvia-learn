@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { APP_NAME, TAGLINE } from '@/lib/brand';
 import { LevelContent } from '@/lib/content-loader';
-import { LEVELS, type AvailableLevel } from '@/lib/levels';
+import { LEVELS, levelOfLesson, type AvailableLevel } from '@/lib/levels';
 import { useStore } from '@/lib/store';
 import { Wordmark } from './Brand';
 
@@ -41,7 +41,13 @@ export function LevelSwitcher() {
 
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { ready, error, settings } = useStore();
+  const { ready, error, settings, updateSettings } = useStore();
+  const lessonLevel = levelOfLesson(path);
+  // Ouvrir une leçon sélectionne son niveau. `settings.level` est volontairement hors dépendances :
+  // sinon un clic sur un autre niveau serait annulé avant la navigation.
+  useEffect(() => {
+    if (ready && lessonLevel) updateSettings({ level: lessonLevel });
+  }, [ready, lessonLevel, updateSettings]);
   const [more, setMore] = useState(false);
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
   const item = ([href, icon, label]: (typeof LINKS)[number], compact = false) => (
@@ -54,6 +60,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="wide:flex">
+      <a href="#contenu" className="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">Aller au contenu</a>
       <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-3 wide:block dark:border-slate-800 dark:bg-slate-900">
         <Link href="/" className="mb-3 block px-1 pt-1"><Wordmark /></Link>
         <nav aria-label="Navigation principale" className="flex flex-col gap-1">{LINKS.map((l) => item(l))}</nav>
@@ -64,7 +71,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <p className="muted hidden wide:block">{TAGLINE}</p>
           {ready && <LevelSwitcher />}
         </header>
-        <main className="mx-auto w-full max-w-4xl px-4 pt-4 pb-28 wide:pb-6">
+        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-4xl px-4 pt-4 pb-28 wide:pb-6">
           {error && <p role="alert" className="mb-4 rounded-xl bg-red-100 p-3 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>}
           {/* La clé vide l'état des exercices en cours quand le niveau change. */}
           {!ready ? <p className="muted" role="status">Chargement de ta progression…</p>

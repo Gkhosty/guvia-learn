@@ -23,4 +23,9 @@ export const levelOfItem = (itemId: string): AvailableLevel => {
   return isAvailable(prefix) ? prefix : 'b2';
 };
 export const levelOfSession = (s: { level?: string }): AvailableLevel => (isAvailable(s.level) ? s.level : 'b2');
+/** Niveau d'une page de leçon (`/bibliotheque/a2-m1-s3`, `/bibliotheque/ch2`), sinon null. */
+export const levelOfLesson = (path: string): AvailableLevel | null => {
+  const match = path.match(/^\/bibliotheque\/(?:(a2|b1)-m\d+-|ch\d+)/);
+  return match ? ((match[1] as AvailableLevel | undefined) ?? 'b2') : null;
+};
 export const typingId = (level: AvailableLevel, kind: string) => (level === 'b2' ? `frappe-${kind}` : `${level}:frappe-${kind}`);

@@ -1,4 +1,4 @@
-"""Parcours de bout en bout. Prérequis : `npm run build && npm start`, puis `npm run test:e2e`."""
+"""Parcours de bout en bout. Prérequis : `npm run build`, `npm start` dans un terminal, puis `npm run test:e2e`."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -226,6 +226,57 @@ with sync_playwright() as p:
     page.goto(BASE + '/')
     page.screenshot(path=SHOTS / 'mobile-accueil-niveaux.png', full_page=True)
     check('niveaux : aucune erreur JavaScript', not errors, str(errors[:3]))
+    # ---------- Lot 1 : niveau des leçons, titres, 404, clavier, séance abîmée ----------
+    context = browser.new_context(viewport={'width': 1366, 'height': 850}, locale='fr-FR')
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    levels = page.get_by_role('group', name='Niveau CECRL')
+
+    page.goto(BASE + '/bibliotheque/a2-m1-s1')
+    expect(levels.get_by_role('button', name='A2')).to_have_attribute('aria-pressed', 'true')
+    check('leçon A2 : niveau A2 sélectionné', True)
+    check('leçon : titre d’onglet propre', page.title().startswith('Séance 1'), page.title())
+    levels.get_by_role('button', name='B1').click()
+    expect(page.get_by_role('heading', level=1)).to_have_text('Bibliothèque B1')
+    check('leçon : changer de niveau reste possible', True)
+    check('titre Bibliothèque', page.title() == 'Bibliothèque · Guvia Learn', page.title())
+
+    response = page.goto(BASE + '/nexiste-pas')
+    expect(page.get_by_role('heading', name='Page introuvable')).to_be_visible()
+    check('404 en français', response.status == 404)
+    errors.clear()
+
+    page.goto(BASE + '/parametres')
+    check('paramètres : plus de synchronisation', page.get_by_text('Synchronis').count() == 0)
+    check('titre Paramètres', page.title() == 'Paramètres · Guvia Learn', page.title())
+
+    page.goto(BASE + '/dictee')
+    area = page.get_by_label('Écris ce que tu entends')
+    area.fill('t')
+    area.press('Tab')
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('Enter')
+    expect(area).to_have_value('tè')
+    check('accents utilisables au clavier', area.evaluate('e => e === document.activeElement'))
+
+    page.goto(BASE + '/')
+    expect(page.locator('h1')).to_be_visible()
+    page.keyboard.press('Tab')
+    check('lien « Aller au contenu » en premier', page.evaluate("document.activeElement.textContent") == 'Aller au contenu')
+
+    page.evaluate("""() => {
+        localStorage.setItem('fr-b2-serie-grammaire', '{abime');
+        localStorage.setItem('fr-b2-settings', JSON.stringify({ syncKey: 'secret', theme: 'clair' }));
+    }""")
+    page.reload()
+    expect(page.locator('h1')).to_be_visible()
+    page.wait_for_timeout(500)
+    check('séance abîmée : aucune alerte', page.locator('main [role=alert]').count() == 0)
+    check('séance abîmée : entrée supprimée', page.evaluate("localStorage.getItem('fr-b2-serie-grammaire')") is None)
+    check('ancienne clé de synchro effacée', 'secret' not in page.evaluate("localStorage.getItem('fr-b2-settings')"))
+    check('lot 1 : aucune erreur JavaScript', not errors, str(errors[:3]))
+
     browser.close()
 
 print(f'\n{sum(results)}/{len(results)} vérifications réussies')

@@ -14,6 +14,11 @@ const courseOf = (id: string) => (id.startsWith('a2-') ? A2 : id.startsWith('b1-
 export const dynamicParams = false;
 export const generateStaticParams = () => [A2, B1, B2].flatMap(chapterIds).map((chapitre) => ({ chapitre }));
 
+export async function generateMetadata({ params }: { params: Promise<{ chapitre: string }> }) {
+  const { chapitre } = await params;
+  return { title: chapterContent(courseOf(chapitre), chapitre).title };
+}
+
 export default async function ChapterPage({ params }: { params: Promise<{ chapitre: string }> }) {
   const { chapitre } = await params;
   const content = chapterContent(courseOf(chapitre), chapitre);

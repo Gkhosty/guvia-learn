@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { wordAnswers } from '@/lib/content';
 import { useContent } from '@/lib/content-loader';
 import { correct, type Correction } from '@/lib/correction';
@@ -14,21 +14,43 @@ export const inputProps = { autoComplete: 'off', autoCorrect: 'off', autoCapital
 
 const ACCENTS = ['é', 'è', 'ê', 'à', 'ù', 'ç', 'î', 'ô', 'û', 'ï', 'œ', '«', '»'];
 
-/** Barre d'accents : insère au curseur du dernier champ actif sans lui retirer le focus. */
+/** Champ de saisie ayant eu le focus en dernier : la barre d'accents y écrit, même utilisée au clavier. */
+type Field = HTMLInputElement | HTMLTextAreaElement;
+const isField = (el: unknown): el is Field => el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.type === 'text');
+
+/** Insère au curseur. Un seul arrêt de tabulation ; les flèches passent d'un caractère à l'autre. */
 export function AccentBar() {
+  const field = useRef<Field | null>(null);
+  const [current, setCurrent] = useState(0);
+  useEffect(() => {
+    if (isField(document.activeElement)) field.current = document.activeElement;
+    const remember = (e: FocusEvent) => { if (isField(e.target)) field.current = e.target; };
+    document.addEventListener('focusin', remember);
+    return () => document.removeEventListener('focusin', remember);
+  }, []);
+
   const insert = (char: string) => {
-    const el = document.activeElement;
-    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
+    const el = field.current;
+    if (!el?.isConnected || el.disabled || el.readOnly) return;
     const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     const start = el.selectionStart ?? el.value.length;
     const value = el.value.slice(0, start) + char + el.value.slice(el.selectionEnd ?? start);
+    el.focus();
     Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, value);
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.setSelectionRange(start + 1, start + 1);
   };
+  const move = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (current + step + ACCENTS.length) % ACCENTS.length;
+    setCurrent(next);
+    (e.currentTarget.children[next] as HTMLButtonElement).focus();
+  };
   return (
-    <div role="toolbar" aria-label="Caractères accentués" className="my-2 flex gap-1 overflow-x-auto">
-      {ACCENTS.map((c) => <button type="button" key={c} tabIndex={-1} onPointerDown={(e) => e.preventDefault()} onClick={() => insert(c)} className="btn min-w-11 !px-2">{c}</button>)}
+    <div role="toolbar" aria-label="Caractères accentués" onKeyDown={move} className="my-2 flex gap-1 overflow-x-auto p-0.5">
+      {ACCENTS.map((c, i) => <button type="button" key={c} tabIndex={i === current ? 0 : -1} onFocus={() => setCurrent(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => insert(c)} className="btn min-w-11 !px-2">{c}</button>)}
     </div>
   );
 }
