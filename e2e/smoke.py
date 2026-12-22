@@ -110,7 +110,7 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Exercices').click()
     page.get_by_role('button', name='Reconnaître').click()
     page.locator('form .grid button').first.click()
-    check('vocabulaire : QCM corrigé', page.locator('form [role=status]').count() == 1)
+    check('vocabulaire : QCM corrigé', vu(page.locator('form [role=status]')))
 
     # Persistance, révision, historique, sauvegarde.
     page.goto(BASE + '/revision')
@@ -204,6 +204,8 @@ with sync_playwright() as p:
         switch(level)
         page.goto(BASE + '/dictee')
         page.get_by_role('button', name='Paragraphes').click()
+        expect(page.get_by_role('button', name='Paragraphes')).to_have_attribute('aria-pressed', 'true')
+        page.wait_for_timeout(500)  # la carte de l'ancienne longueur est remplacée
         page.get_by_label('Écris ce que tu entends').fill('test')
         page.get_by_label('Écris ce que tu entends').press('Enter')
         check(f'{level} : dictée de paragraphe corrigée', vu(page.get_by_text('Réponse correcte')))
@@ -211,7 +213,7 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Exercices').click()
         page.get_by_role('button', name='Reconnaître').click()
         page.locator('form .grid button').first.click()
-        check(f'{level} : vocabulaire corrigé', page.locator('form [role=status]').count() == 1)
+        check(f'{level} : vocabulaire corrigé', vu(page.locator('form [role=status]')))
         page.goto(BASE + '/frappe')
         for kind in ['Mots simples', 'Mots complexes', 'Phrases courtes', 'Phrases longues', 'Paragraphes']:
             page.get_by_role('button', name=kind).click()
