@@ -1,19 +1,6 @@
 import type { NextConfig } from 'next';
 
-const config: NextConfig = {
-  poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
-        ],
-      },
-    ];
-  },
-};
+// Export statique (Cloudflare Pages). Les en-têtes HTTP sont dans public/_headers.
+const config: NextConfig = { output: 'export', poweredByHeader: false };
 
 export default config;
