@@ -62,3 +62,9 @@ OK    parcours : aucune erreur JavaScript []
 22 22 manquants {} ajoutés {}
 pages 22 avec écart 2
 ```
+
+## Évolution multi-niveaux (2026-12-22)
+- `tsc --noEmit` : sans erreur. `npm run build` : réussi.
+- Tests unitaires : 21/21.
+- Bout en bout (Chromium, ordinateur, tablette, mobile portrait et paysage) : 43/43, dont reprise de données B2 au format précédent et séparation des niveaux.
+- Non testé : voix réelle, appareils physiques, Safari, Firefox, synchronisation Neon réelle, hébergement Vercel.

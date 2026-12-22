@@ -4,7 +4,7 @@ import Shell from '@/components/Shell';
 import { StoreProvider } from '@/lib/store';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'Français B2', description: 'Apprendre le français B2 : frappe, dictée, vocabulaire, grammaire.' };
+export const metadata: Metadata = { title: 'Guvia Learn', description: 'Apprendre le français, progresser à son rythme. Niveaux A2, B1 et B2.' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content', viewportFit: 'cover' };
 
 const themeScript = `try{var t=JSON.parse(localStorage.getItem('fr-b2-settings')||'{}').theme;if(t==='sombre'||(t!=='clair'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;

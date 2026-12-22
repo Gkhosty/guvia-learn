@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Header } from '@/components/ui';
+import { levelOfSession } from '@/lib/levels';
 import { formatDuration } from '@/lib/stats';
 import { useStore } from '@/lib/store';
 
@@ -17,7 +18,7 @@ export default function HistoryPage() {
       <ul className="space-y-2">
         {sessions.slice(0, shown).map((s) => (
           <li key={s.id} className="card !p-3">
-            <p className="flex justify-between gap-2"><strong>{MODE[s.mode]}</strong><time className="muted">{new Date(s.ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</time></p>
+            <p className="flex justify-between gap-2"><strong>{levelOfSession(s).toUpperCase()} · {MODE[s.mode]}</strong><time className="muted">{new Date(s.ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</time></p>
             <p className="text-sm">
               {s.wpm !== null && `${s.wpm} MPM · `}{s.accuracy} % · {s.wordsCorrect} {s.mode === 'frappe' ? 'mot(s) correct(s)' : 'réponse(s) juste(s)'} · {s.errorCount} erreur(s) · {formatDuration(s.durationMs)} · {s.device === 'tactile' ? 'tactile' : 'clavier physique'}
             </p>

@@ -1,28 +1,22 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Blocks } from '@/components/Blocks';
-import { Header } from '@/components/ui';
-import { course } from '@/lib/content';
+import { chapterContent, chapterIds, ChapterView } from '@/components/ChapterView';
+import a2 from '@/data/a2.json';
+import b1 from '@/data/b1.json';
+import b2 from '@/data/delf-b2.json';
+import type { Course } from '@/lib/types';
+
+// Composant serveur : seules les sections affichées sont envoyées au navigateur.
+const A2 = a2 as unknown as Course;
+const B1 = b1 as unknown as Course;
+const B2 = b2 as Course;
+const courseOf = (id: string) => (id.startsWith('a2-') ? A2 : id.startsWith('b1-') ? B1 : B2);
 
 export const dynamicParams = false;
-export const generateStaticParams = () => [...new Set(course.sections.map((s) => s.chapter))].map((chapitre) => ({ chapitre }));
+export const generateStaticParams = () => [A2, B1, B2].flatMap(chapterIds).map((chapitre) => ({ chapitre }));
 
 export default async function ChapterPage({ params }: { params: Promise<{ chapitre: string }> }) {
   const { chapitre } = await params;
-  const sections = course.sections.filter((s) => s.chapter === chapitre);
-  if (!sections.length) notFound();
-  const title = course.chapters.find((c) => c.id === chapitre)?.title ?? 'Présentation et sommaire';
-  return (
-    <>
-      <Link href="/bibliotheque" className="btn mb-3">← Chapitres</Link>
-      <Header title={title} />
-      {sections.map((s) => (
-        <section key={s.id} className="card mb-3">
-          {s.title !== title && <h2 className="mb-2 font-semibold">{s.title}</h2>}
-          <p className="muted mb-2 !text-xs">PDF p. {[...new Set(s.blocks.map((b) => b.page))].join('–')}</p>
-          <Blocks blocks={s.blocks} />
-        </section>
-      ))}
-    </>
-  );
+  const content = chapterContent(courseOf(chapitre), chapitre);
+  if (!content.sections.length) notFound();
+  return <ChapterView {...content} />;
 }

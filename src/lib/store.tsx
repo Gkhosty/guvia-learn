@@ -1,11 +1,12 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { isAvailable, type AvailableLevel } from './levels';
 import { effectiveTs, EMPTY, isSession, mergeProgress, restore } from './progress';
 import type { SyncResponse } from './sync-server';
 import type { Attempt, Device, Progress, Session } from './types';
 
-export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; syncKey: string }
-const DEFAULTS: Settings = { theme: 'auto', rate: 0.9, voice: '', device: 'auto', syncKey: '' };
+export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; syncKey: string; level: AvailableLevel }
+const DEFAULTS: Settings = { theme: 'auto', rate: 0.9, voice: '', device: 'auto', syncKey: '', level: 'b2' };
 const SETTINGS_KEY = 'fr-b2-settings';
 
 type StoreName = 'attempts' | 'sessions' | 'meta';
@@ -101,7 +102,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setCoarse(window.matchMedia('(pointer: coarse)').matches);
     try {
-      setSettings({ ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') });
+      const stored = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') };
+      setSettings(isAvailable(stored.level) ? stored : { ...stored, level: DEFAULTS.level });
     } catch {
       setSettings(DEFAULTS);
     }
@@ -131,7 +133,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [report]);
 
   const addAttempt = useCallback<Store['addAttempt']>((a) => persist('attempts', { ...a, id: uid(), ts: Date.now() }), [persist]);
-  const addSession = useCallback<Store['addSession']>((s) => persist('sessions', { ...s, id: uid(), ts: Date.now(), device }), [persist, device]);
+  const addSession = useCallback<Store['addSession']>((s) => persist('sessions', { level: settings.level, ...s, id: uid(), ts: Date.now(), device }), [persist, device, settings.level]);
 
   const saveSession = useCallback((session: Session) => {
     setProgress((p) => ({ ...p, sessions: [...p.sessions.filter((x) => x.id !== session.id), session] }));

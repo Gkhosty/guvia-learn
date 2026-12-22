@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { DictationCard, ExerciseCard, WordCard, type Grade } from '@/components/practice';
 import { Header, Tabs } from '@/components/ui';
-import { chapterOf, course, exerciseById, sentenceById, trackedIds, wordById } from '@/lib/content';
+import { useContent } from '@/lib/content-loader';
 import { buildCards, byWeakness, statusOf, STATUS_LABELS, type Status } from '@/lib/srs';
 import { useStore } from '@/lib/store';
 import { useSeries } from '@/lib/useSeries';
@@ -10,6 +10,7 @@ import { useSeries } from '@/lib/useSeries';
 type Filter = 'dues' | 'erreurs' | 'chapitre';
 
 function Item({ id, onGrade, onNext }: { id: string; onGrade: Grade; onNext: () => void }) {
+  const { wordById, exerciseById, sentenceById } = useContent();
   const word = wordById.get(id);
   if (word) return <WordCard word={word} kind="definition" onGrade={onGrade} onNext={onNext} />;
   const exercise = exerciseById.get(id);
@@ -20,6 +21,7 @@ function Item({ id, onGrade, onNext }: { id: string; onGrade: Grade; onNext: () 
 
 export default function ReviewPage() {
   const { progress } = useStore();
+  const { course, chapterOf, trackedIds } = useContent();
   const [filter, setFilter] = useState<Filter>('dues');
   const chapters = course.chapters.filter((c) => trackedIds.some((id) => chapterOf(id) === c.id));
   const [chapter, setChapter] = useState(chapters[0]!.id);

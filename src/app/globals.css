@@ -3,6 +3,21 @@
 /* Grand écran : un téléphone en paysage (large mais bas) garde la mise en page mobile. */
 @custom-variant wide (@media (min-width: 768px) and (min-height: 500px));
 
+/* Palette tirée du logo Guvia : les classes `indigo-*` existantes prennent le bleu de la marque. */
+@theme {
+  --color-indigo-50: #eef6ff;
+  --color-indigo-100: #d9ebff;
+  --color-indigo-200: #bcdcff;
+  --color-indigo-300: #8ec6ff;
+  --color-indigo-400: #4aa3ff;
+  --color-indigo-500: #1579ff;
+  --color-indigo-600: #0a5ce0;
+  --color-indigo-700: #0849b4;
+  --color-indigo-800: #0a3d8f;
+  --color-indigo-900: #0d3572;
+  --color-indigo-950: #08204a;
+}
+
 @layer base {
   body { @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; color-scheme: light; }
   .dark body { color-scheme: dark; }

@@ -40,7 +40,7 @@ export function isSession(v: unknown): v is Session {
   const s = obj(v);
   return str(s.id, 64) && num(s.ts) && (s.rev === undefined || num(s.rev)) && MODES.includes(s.mode as string) && num(s.durationMs) &&
     (s.device === 'physique' || s.device === 'tactile') && (s.wpm === null || num(s.wpm)) &&
-    num(s.accuracy) && num(s.wordsCorrect) && num(s.errorCount);
+    num(s.accuracy) && num(s.wordsCorrect) && num(s.errorCount) && (s.level === undefined || str(s.level, 2));
 }
 
 /** Valide un fichier de sauvegarde : une donnée invalide fait échouer tout l'import. */

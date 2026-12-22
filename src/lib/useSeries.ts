@@ -8,7 +8,7 @@ import type { Mode, Session } from './types';
  * dans localStorage : IndexedDB ne garantit aucune écriture pendant la fermeture d'une page.
  */
 export function useSeries(mode: Mode) {
-  const { saveSession, device } = useStore();
+  const { saveSession, device, settings: { level } } = useStore();
   const pending = useRef<Session | null>(null);
   const last = useRef(Date.now());
   const answers = useRef(0);
@@ -25,7 +25,7 @@ export function useSeries(mode: Mode) {
 
   const record = useCallback((ok: boolean, errors: number) => {
     const now = Date.now();
-    const s = pending.current ?? { id: uid(), ts: now, mode, device, durationMs: 0, wpm: null, accuracy: 0, wordsCorrect: 0, errorCount: 0 };
+    const s = pending.current ?? { id: uid(), ts: now, mode, device, level, durationMs: 0, wpm: null, accuracy: 0, wordsCorrect: 0, errorCount: 0 };
     const count = pending.current ? answers.current + 1 : 1;
     answers.current = count;
     const right = s.wordsCorrect + (ok ? 1 : 0);
@@ -39,7 +39,7 @@ export function useSeries(mode: Mode) {
     last.current = now;
     localStorage.setItem(key, JSON.stringify(pending.current));
     if (count >= 10) flush();
-  }, [mode, device, key, flush]);
+  }, [mode, device, level, key, flush]);
 
   useEffect(() => {
     last.current = Date.now();

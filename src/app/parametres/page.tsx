@@ -27,7 +27,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(progress)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `francais-b2-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `guvia-learn-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

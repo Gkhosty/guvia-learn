@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { WORD_KINDS, WordCard, type WordKind } from '@/components/practice';
 import { Header, Tabs } from '@/components/ui';
-import { course } from '@/lib/content';
+import { useContent } from '@/lib/content-loader';
 import { buildCards, byWeakness, statusOf, STATUS_LABELS } from '@/lib/srs';
 import { useStore } from '@/lib/store';
 import { stripAccents } from '@/lib/text';
@@ -10,6 +10,7 @@ import { useSeries } from '@/lib/useSeries';
 
 export default function VocabularyPage() {
   const { progress } = useStore();
+  const { course, level } = useContent();
   const [view, setView] = useState<'fiches' | 'exercices' | 'expressions'>('fiches');
   const [theme, setTheme] = useState('');
   const [search, setSearch] = useState('');
@@ -32,7 +33,7 @@ export default function VocabularyPage() {
 
   return (
     <>
-      <Header title="Vocabulaire">{course.words.length} mots et {course.expressions.length} expressions du PDF.</Header>
+      <Header title="Vocabulaire">{level.toUpperCase()} : {course.words.length} mots et {course.expressions.length} expressions des documents.</Header>
       <div className="mb-3 space-y-2">
         <Tabs label="Vue" value={view} onChange={(v) => { setView(v); if (v === 'exercices') start(); }} options={[['fiches', 'Fiches'], ['exercices', 'Exercices'], ['expressions', 'Expressions']]} />
         {view !== 'expressions' && (
@@ -46,19 +47,23 @@ export default function VocabularyPage() {
       {view === 'fiches' && (
         <>
           <input type="text" aria-label="Rechercher un mot" placeholder="Rechercher un mot" value={search} onChange={(e) => setSearch(e.target.value)} className="field mb-3" />
-          <p className="muted mb-3">Seuls le mot, son thème et sa page viennent du PDF. Les rubriques « Ajouté » ont été rédigées en complément et méritent une vérification au dictionnaire en cas de doute.</p>
+          <p className="muted mb-3">{level === 'b2'
+            ? 'Seuls le mot, son thème et sa page viennent du PDF. Les rubriques « Ajouté » ont été rédigées en complément et méritent une vérification au dictionnaire en cas de doute.'
+            : 'Mots et définitions repris tels quels des livrets. Genre et pluriel n’y sont pas précisés : rien n’a été ajouté.'}</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {words.map((w) => (
               <li key={w.id} className="card">
                 <p className="text-lg font-semibold">{w.word}</p>
-                <p className="muted">{w.theme} · PDF p. {w.page} · {STATUS_LABELS[statusOf(cards.get(w.id), Date.now())]}</p>
-                <dl className="mt-2 border-l-4 border-amber-400 pl-3 text-sm">
-                  <dt className="font-semibold text-amber-700 dark:text-amber-400">Ajouté</dt>
-                  <dd>{w.added!.definition}</dd>
-                  <dd>Catégorie : {w.added!.category}{w.added!.gender && ` · genre : ${w.added!.gender}`}</dd>
-                  {w.added!.plural && <dd>Pluriel : {w.added!.plural}</dd>}
-                  <dd className="italic">{w.added!.example}</dd>
-                </dl>
+                <p className="muted">{w.theme} · {w.doc ? w.doc.toUpperCase() : 'PDF'} p. {w.page} · {STATUS_LABELS[statusOf(cards.get(w.id), Date.now())]}</p>
+                {w.added ? (
+                  <dl className="mt-2 border-l-4 border-amber-400 pl-3 text-sm">
+                    <dt className="font-semibold text-amber-700 dark:text-amber-400">Ajouté</dt>
+                    <dd>{w.added.definition}</dd>
+                    <dd>Catégorie : {w.added.category}{w.added.gender && ` · genre : ${w.added.gender}`}</dd>
+                    {w.added.plural && <dd>Pluriel : {w.added.plural}</dd>}
+                    <dd className="italic">{w.added.example}</dd>
+                  </dl>
+                ) : <p className="mt-2 text-sm">{w.definition}</p>}
               </li>
             ))}
           </ul>

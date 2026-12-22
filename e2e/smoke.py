@@ -7,7 +7,7 @@ BASE = os.environ.get('BASE_URL', 'http://localhost:3000')
 SHOTS = Path(__file__).parent / 'captures'
 SHOTS.mkdir(exist_ok=True)
 ROUTES = ['/', '/frappe', '/dictee', '/revision', '/vocabulaire', '/grammaire', '/bibliotheque', '/bibliotheque/ch2',
-          '/historique', '/couverture', '/parametres']
+          '/bibliotheque/a2-m1-s1', '/bibliotheque/b1-m2-s3', '/tableau-de-bord', '/historique', '/couverture', '/a-propos', '/parametres']
 VIEWPORTS = {'ordinateur': (1366, 850, False), 'tablette': (820, 1180, True), 'mobile': (390, 844, True), 'mobile-paysage': (844, 390, True)}
 results = []
 
@@ -141,6 +141,91 @@ with sync_playwright() as p:
     check('thème sombre conservé', page.evaluate("document.documentElement.classList.contains('dark')"))
     page.screenshot(path=SHOTS / 'ordinateur-sombre.png', full_page=True)
     check('parcours : aucune erreur JavaScript', not errors, str(errors[:3]))
+
+    # ---------- Données B2 enregistrées par la version précédente, puis niveaux A2/B1 ----------
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, locale='fr-FR')
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(BASE + '/a-propos')
+    expect(page.locator('h1')).to_be_visible()
+    page.evaluate("""() => new Promise((resolve) => {
+        localStorage.setItem('fr-b2-settings', JSON.stringify({ theme: 'clair', rate: 0.9, voice: '', device: 'auto', syncKey: '' }));
+        const open = indexedDB.open('fr-b2', 1);
+        open.onsuccess = () => {
+            const t = open.result.transaction(['attempts', 'sessions'], 'readwrite');
+            t.objectStore('attempts').put({ id: 'ancien-1', ts: Date.now() - 1000, itemId: 'frappe-simples', mode: 'vocabulaire', correct: false, given: 'a', expected: 'b', errors: ['orthographe'] });
+            t.objectStore('sessions').put({ id: 'ancienne-seance', ts: Date.now() - 1000, mode: 'dictee', durationMs: 5000, device: 'tactile', wpm: null, accuracy: 50, wordsCorrect: 1, errorCount: 1 });
+            t.oncomplete = resolve;
+        };
+    })""")
+    page.goto(BASE + '/')
+    expect(page.locator('h1')).to_have_text('Guvia Learn')
+    check('ancienne séance affichée en B2', page.get_by_role('button', name='Reprendre : B2 · Dictée').is_visible())
+    check('C1 et C2 « Bientôt disponible » et désactivés', page.get_by_text('Bientôt disponible').count() == 2
+          and page.get_by_role('button', name='C1').is_disabled() and page.get_by_role('button', name='C2').is_disabled())
+    check('accueil : logo chargé', page.get_by_alt_text('Logo Guvia').evaluate('i => i.complete && i.naturalWidth > 0'))
+
+    def switch(level):
+        page.get_by_role('group', name='Niveau CECRL').get_by_role('button', name=level).click()
+
+    page.goto(BASE + '/grammaire')
+    switch('A2')
+    page.get_by_role('button', name='S1 · Les verbes pronominaux au présent').click()
+    check('A2 : règle et source affichées', page.get_by_text('A2-M1 p.').first.is_visible())
+    page.get_by_role('button', name='Vrai', exact=True).click()
+    check('A2 : Vrai/Faux corrigé', page.get_by_text('✅ Correct').is_visible())
+    for _ in range(4):
+        page.get_by_role('button', name='Suivant').click()
+        if page.locator('form, .card').get_by_role('button', name='me lève', exact=True).count():
+            break
+        page.get_by_role('button', name='Vrai', exact=True).click()
+    page.get_by_role('button', name='lève', exact=True).click()
+    check('A2 : mauvais choix signalé', page.get_by_text('La bonne réponse : me lève').is_visible())
+
+    switch('B1')
+    page.get_by_role('button', name='S1 · Passé composé ou imparfait ?').click()
+    check('B1 : texte à lire affiché', page.get_by_text('MON PREMIER JOUR EN FRANCE').first.is_visible())
+    page.get_by_role('button', name='Faux', exact=True).click()
+    check('B1 : Vrai/Faux corrigé', page.get_by_text('✅ Correct').is_visible())
+
+    for level in ['A2', 'B1']:
+        switch(level)
+        page.goto(BASE + '/dictee')
+        page.get_by_role('button', name='Paragraphes').click()
+        page.get_by_label('Écris ce que tu entends').fill('test')
+        page.get_by_label('Écris ce que tu entends').press('Enter')
+        check(f'{level} : dictée de paragraphe corrigée', page.get_by_text('Réponse correcte').is_visible())
+        page.goto(BASE + '/vocabulaire')
+        page.get_by_role('button', name='Exercices').click()
+        page.get_by_role('button', name='Reconnaître').click()
+        page.locator('form .grid button').first.click()
+        check(f'{level} : vocabulaire corrigé', page.locator('form [role=status]').count() == 1)
+        page.goto(BASE + '/frappe')
+        for kind in ['Mots simples', 'Mots complexes', 'Phrases courtes', 'Phrases longues', 'Paragraphes']:
+            page.get_by_role('button', name=kind).click()
+            expect(page.get_by_test_id('cible')).not_to_be_empty()
+        page.get_by_role('button', name='Sans limite').click()
+        page.get_by_role('button', name='Mots simples').click()
+        page.get_by_label('Recopie la phrase').press_sequentially('ab')
+        page.get_by_role('button', name='Terminer').click()
+        check(f'{level} : frappe enregistrée', page.get_by_text('Séance enregistrée').is_visible())
+
+    page.goto(BASE + '/tableau-de-bord')
+    scope = page.get_by_role('group', name='Niveau affiché')
+    def stat(label):
+        return page.locator('.card', has=page.get_by_text(label, exact=True)).last.locator('p').nth(1).text_content()
+    scope.get_by_role('button', name='B2').click()
+    b2_sessions = stat('Séances')
+    check('indépendance : B2 ne contient que l’ancienne séance', b2_sessions == '1', b2_sessions)
+    scope.get_by_role('button', name='A2').click()
+    check('A2 : séances comptées à part', int(stat('Séances')) >= 3, stat('Séances'))
+    switch('B2')
+    page.goto(BASE + '/bibliotheque')
+    check('retour B2 : bibliothèque B2', page.locator('h1').text_content() == 'Bibliothèque B2')
+    page.goto(BASE + '/')
+    page.screenshot(path=SHOTS / 'mobile-accueil-niveaux.png', full_page=True)
+    check('niveaux : aucune erreur JavaScript', not errors, str(errors[:3]))
     browser.close()
 
 print(f'\n{sum(results)}/{len(results)} vérifications réussies')

@@ -172,3 +172,70 @@ ${course.anomalies.map((a) => `- ${a.page ? `p. ${a.page}` : 'Général'} – ${
 ${Array.from({ length: course.pages }, (_, i) => i + 1).map((p) => `| ${p} | ${course.sections.flatMap((s) => s.blocks).filter((b) => b.page === p).length} | ${course.words.filter((w) => w.page === p).length} | ${course.examples.filter((e) => e.page === p).length} | ${course.exercises.filter((e) => e.page === p && e.origin === 'pdf').length} |`).join('\n')}
 `);
 console.log(`mots ${course.words.length}, expressions ${course.expressions.length}, règles ${course.rules.length}, exemples ${course.examples.length}, exercices ${course.exercises.length}`);
+
+// ---------- Niveaux A2 et B1 (JSON produit par scripts/extract-livrets.py) ----------
+const livrets = (['a2', 'b1'] as const).map((level) => {
+  const data = JSON.parse(readFileSync(`content/${level}/course.json`, 'utf8')) as Course;
+  const all = [data.words, data.expressions, data.examples, data.exercises, data.rules, data.sections, data.sections.flatMap((s) => s.blocks)]
+    .flat().map((x) => x.id);
+  if (new Set(all).size !== all.length) throw new Error(`${level} : identifiants en double`);
+  if (all.some((id) => !id.startsWith(level) || id.length > 60)) throw new Error(`${level} : identifiant hors format`);
+  for (const e of data.exercises) {
+    if (!e.answers[0]) throw new Error(`${level} : ${e.id} sans corrigé`);
+    if (e.choices && !e.choices.includes(e.answers[0])) throw new Error(`${level} : ${e.id}, corrigé absent des propositions`);
+  }
+  writeFileSync(`src/data/${level}.json`, JSON.stringify(data));
+  writeFileSync(`docs/rapport-couverture-${level}.md`, reportFor(data));
+  return [level, data] as const;
+});
+
+function reportFor(d: Course): string {
+  const blocks = d.sections.flatMap((s) => s.blocks);
+  const count = (suffix: string) => d.exercises.filter((e) => e.id.includes(`-${suffix}-`)).length;
+  return `# Rapport de couverture ${d.niveau}
+
+- Documents : ${d.documents!.length}
+- Pages analysées : ${d.coverage!.reduce((n, c) => n + c.pages, 0)} / ${d.pages}
+- Chapitres (modules) : ${d.chapters.length} ; séances : ${d.rules.length}
+${d.chapters.map((c) => `  - ${c.title}`).join('\n')}
+- Blocs de contenu : ${blocks.length}
+- Mots de vocabulaire avec définition du document : ${d.words.length}
+- Expressions et « mots à connaître » : ${d.expressions.length}
+- Règles (une par séance) : ${d.rules.length}
+- Exemples et phrases : ${d.examples.length}
+- Exercices notés, avec corrigés du document : ${d.exercises.length}
+  - Vrai/Faux : ${count('vf')} ; compréhension ouverte : ${count('q')} ; niveau 1 : ${count('n1')} ; niveau 2 : ${count('n2')} ; niveau 3 : ${count('n3')} ; « Je fais seul(e) » : ${count('seul')}
+- Exercices générés : 0
+
+## Contrôle de couverture
+Comparaison, page par page, des caractères (lettres et chiffres) avec une seconde extraction (pdftotext), hors en-têtes et pieds de page répétés.
+
+| Document | Pages | Caractères contrôlés | Caractères manquants |
+|---|---|---|---|
+${d.coverage!.map((c) => `| ${c.doc} | ${c.pages} | ${c.caracteres} | ${c.ecarts} |`).join('\n')}
+
+Ce contrôle prouve que le texte est présent, pas que la mise en page des tableaux et encadrés est identique à l'original. Les images et pictogrammes ne sont pas repris.
+
+## Éléments restants (consultables dans la bibliothèque, non notés)
+${d.anomalies.map((a) => `- ${a.doc}, p. ${a.page} – ${a.sujet} : ${a.note}`).join('\n') || '- Aucun'}
+`;
+}
+
+// Résumé léger : l'accueil affiche la progression des niveaux sans télécharger leurs contenus.
+const summarize = async () => {
+  const { createContent } = await import('../src/lib/content');
+  const summary = Object.fromEntries([...livrets, ['b2', course] as const].map(([level, data]) => {
+    const content = createContent(level, data);
+    return [level, {
+      total: content.trackedIds.length,
+      ids: level === 'b2' ? content.trackedIds : undefined,
+      chapters: data.chapters.filter((c) => data.rules.some((r) => r.chapter === c.id)).map((c) => ({
+        id: c.id, title: c.title,
+        exercises: data.exercises.filter((e) => !e.open && data.rules.find((r) => r.id === e.rule)!.chapter === c.id).map((e) => e.id),
+      })),
+      rules: data.rules.map((r) => ({ title: r.title, exercises: content.ruleExercises(r.id).map((e) => e.id) })),
+    }];
+  }));
+  writeFileSync('src/data/summary.json', JSON.stringify(summary));
+};
+await summarize();

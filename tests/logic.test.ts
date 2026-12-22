@@ -1,7 +1,14 @@
+import { countWords } from '@/lib/text';
+import { isSession } from '@/lib/progress';
+import { levelOfItem, levelOfSession } from '@/lib/levels';
 import { PGlite } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
 import { correct } from '@/lib/correction';
-import { course, ruleExercises, ruleSections, sentences } from '@/lib/content';
+import { createContent } from '@/lib/content';
+import b2Data from '@/data/delf-b2.json';
+import a2Data from '@/data/a2.json';
+import b1Data from '@/data/b1.json';
+import type { Course } from '@/lib/types';
 import { mergeProgress, parseBackup, restore } from '@/lib/progress';
 import { segment } from '@/lib/speech';
 import { buildCards, statusOf } from '@/lib/srs';
@@ -16,6 +23,8 @@ const attempt = (ts: number, ok: boolean, id = `${ts}`): Attempt =>
   ({ id, ts, itemId: 'x', mode: 'grammaire', correct: ok, given: 'a', expected: 'a', errors: [] });
 const session = (p: Partial<Session>): Session =>
   ({ id: 's', ts: T0, mode: 'frappe', durationMs: 60000, device: 'physique', wpm: 40, accuracy: 90, wordsCorrect: 10, errorCount: 1, ...p });
+
+const { course, ruleExercises, ruleSections, sentences } = createContent('b2', b2Data as Course);
 
 describe('correction', () => {
   const type = (given: string, expected: string) => correct(given, [expected]).errors;
@@ -124,5 +133,52 @@ describe('intégrité du contenu', () => {
   it('fournit assez de phrases, découpables sans perte', () => {
     expect(sentences.length).toBeGreaterThan(80);
     for (const s of sentences) expect(segment(s.text).join(' ').replace(/\s/g, '')).toBe(s.text.replace(/\s/g, ''));
+  });
+});
+
+describe('niveaux A2/B1', () => {
+  const b2 = createContent('b2', b2Data as Course);
+  const levels = [createContent('a2', a2Data as unknown as Course), createContent('b1', b1Data as unknown as Course)];
+
+  it('garde les identifiants B2 sans préfixe et préfixe les autres', () => {
+    expect(b2.trackedIds.every((id) => levelOfItem(id) === 'b2' && !id.includes(':'))).toBe(true);
+    for (const c of levels) expect(c.trackedIds.every((id) => levelOfItem(id) === c.level && id.length <= 64)).toBe(true);
+  });
+
+  it('accepte le corrigé de chaque exercice saisi', () => {
+    for (const c of levels) {
+      const refused = c.course.exercises.filter((e) => !e.open && !e.choices && !correct(e.answers[0]!, e.answers, true).correct);
+      expect(refused.map((e) => e.id)).toEqual([]);
+    }
+  });
+
+  it('a autant de champs que de parties dans le corrigé', () => {
+    for (const c of levels) {
+      const wrong = c.course.exercises.filter((e) => !e.open && !e.choices)
+        .filter((e) => { const blanks = e.prompt.split('___').length - 1; return blanks < 1 || (blanks > 1 && e.answers[0]!.split(' ; ').length !== blanks); });
+      expect(wrong.map((e) => `${e.id} ${e.prompt} ${e.answers}`)).toEqual([]);
+    }
+  });
+
+  it('a une règle non vide par séance et des textes pour chaque longueur de dictée', () => {
+    for (const c of levels) {
+      expect(c.course.rules).toHaveLength(48);
+      for (const r of c.course.rules) {
+        expect(c.ruleExercises(r.id).length).toBeGreaterThan(0);
+        expect(c.ruleSections(r).flatMap((s) => s.blocks).length).toBeGreaterThan(0);
+      }
+      for (const [min, max] of Object.values(c.ranges)) {
+        expect(c.sentences.filter((s) => countWords(s.text) >= min && countWords(s.text) <= max).length).toBeGreaterThan(5);
+      }
+      expect(c.trackedIds.every((id) => c.chapterOf(id) !== '')).toBe(true);
+    }
+  });
+
+  it('accepte les séances anciennes (sans niveau) et nouvelles', () => {
+    const old = { id: 'x', ts: 1, mode: 'frappe', durationMs: 1, device: 'physique', wpm: 1, accuracy: 1, wordsCorrect: 1, errorCount: 0 };
+    expect(isSession(old)).toBe(true);
+    expect(isSession({ ...old, level: 'a2' })).toBe(true);
+    expect(isSession({ ...old, level: 5 })).toBe(false);
+    expect(levelOfSession({})).toBe('b2');
   });
 });

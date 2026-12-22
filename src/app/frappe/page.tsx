@@ -2,7 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccentBar, inputProps } from '@/components/practice';
 import { Header, Stat, Tabs } from '@/components/ui';
-import { course, sentences } from '@/lib/content';
+import type { Content } from '@/lib/content';
+import { useContent } from '@/lib/content-loader';
+import { typingId } from '@/lib/levels';
 import { useStore } from '@/lib/store';
 import { countWords, normalizeInput, stripAccents } from '@/lib/text';
 import { accuracy, correctChars, countKeystrokes, wordSpans, wpm } from '@/lib/typing';
@@ -13,14 +15,14 @@ interface Item { id: string; text: string; page: number }
 const shuffle = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
 const isComplex = (w: string) => w.length > 9 || stripAccents(w) !== w;
 
-function pick(level: Level): Item {
+function pick({ course, sentences, ranges, level: cefr }: Content, level: Level): Item {
   if (level === 'simples' || level === 'complexes') {
     const pool = course.words.flatMap((w) =>
       w.word.replace(/\([^)]*\)/g, '').split(/\s+|'/).filter((t) => t.length > 2 && !t.includes('/')).map((t) => ({ t, page: w.page })));
     const chosen = shuffle(pool.filter((x) => isComplex(x.t) === (level === 'complexes'))).slice(0, 8);
-    return { id: `frappe-${level}`, text: chosen.map((x) => x.t).join(' '), page: chosen[0]!.page };
+    return { id: typingId(cefr, level), text: chosen.map((x) => x.t).join(' '), page: chosen[0]!.page };
   }
-  const size = { courtes: [1, 7], longues: [8, 30], paragraphes: [31, 999] }[level];
+  const size = ranges[level];
   return shuffle(sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!))[0]!;
 }
 
@@ -28,6 +30,7 @@ const ZERO = { typed: 0, wrong: 0, chars: 0, words: 0 };
 
 export default function TypingPage() {
   const { addAttempt, addSession, device } = useStore();
+  const content = useContent();
   const [level, setLevel] = useState<Level>('courtes');
   const [limit, setLimit] = useState(60);
   const [item, setItem] = useState<Item | null>(null);
@@ -48,8 +51,8 @@ export default function TypingPage() {
   const words = done.words + spans.filter((w) => w.status === 'correct').length;
 
   const restart = useCallback((next: Level) => {
-    committed.current = ''; setItem(pick(next)); setValue(''); setDone(ZERO); setLive({ typed: 0, wrong: 0 }); setStart(0); setElapsed(0); setOver(false);
-  }, []);
+    committed.current = ''; setItem(pick(content, next)); setValue(''); setDone(ZERO); setLive({ typed: 0, wrong: 0 }); setStart(0); setElapsed(0); setOver(false);
+  }, [content]);
   useEffect(() => restart(level), [level, limit, restart]);
 
   const finish = useCallback((durationMs: number) => {
@@ -78,7 +81,7 @@ export default function TypingPage() {
     setDone((d) => ({ typed: d.typed + keys.typed, wrong: d.wrong + keys.wrong, chars: d.chars + correctChars(target, text), words: d.words + right }));
     setLive({ typed: 0, wrong: 0 });
     setValue('');
-    setItem(pick(level));
+    setItem(pick(content, level));
   };
 
   const change = (raw: string, composing: boolean) => {

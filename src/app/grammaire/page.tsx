@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ExerciseCard } from '@/components/practice';
 import { Blocks } from '@/components/Blocks';
 import { Header, Progress } from '@/components/ui';
-import { course, ruleExercises, ruleSections } from '@/lib/content';
+import { useContent } from '@/lib/content-loader';
 import { buildCards } from '@/lib/srs';
 import { useStore } from '@/lib/store';
 import { useSeries } from '@/lib/useSeries';
@@ -12,6 +12,7 @@ import type { Rule } from '@/lib/types';
 /** Maîtrise d'un exercice : niveau de répétition espacée atteint, sur 4. */
 function useMastery() {
   const { progress } = useStore();
+  const { ruleExercises } = useContent();
   const cards = useMemo(() => buildCards(progress.attempts), [progress.attempts]);
   return (rule: Rule) => {
     const list = ruleExercises(rule.id);
@@ -20,6 +21,7 @@ function useMastery() {
 }
 
 function RuleView({ rule, onBack }: { rule: Rule; onBack: () => void }) {
+  const { ruleExercises, ruleSections } = useContent();
   const list = ruleExercises(rule.id);
   const [index, setIndex] = useState(0);
   const record = useSeries('grammaire');
@@ -27,7 +29,7 @@ function RuleView({ rule, onBack }: { rule: Rule; onBack: () => void }) {
   return (
     <>
       <button type="button" className="btn mb-3" onClick={onBack}>← Toutes les règles</button>
-      <Header title={rule.title}>PDF p. {rule.page}</Header>
+      <Header title={rule.title}>{rule.doc ? `${rule.seance} · ${rule.doc.toUpperCase()} p. ${rule.page}` : `PDF p. ${rule.page}`}</Header>
       {ruleSections(rule).map((s, i) => (
         <section key={s.id} className="card mb-3">
           {i > 0 && <h2 className="mb-2 font-semibold">{s.title}</h2>}
@@ -43,10 +45,11 @@ function RuleView({ rule, onBack }: { rule: Rule; onBack: () => void }) {
 export default function GrammarPage() {
   const [selected, setSelected] = useState<Rule | null>(null);
   const mastery = useMastery();
+  const { course, level } = useContent();
   if (selected) return <RuleView rule={selected} onBack={() => setSelected(null)} />;
   return (
     <>
-      <Header title="Grammaire et conjugaison">Organisée selon les chapitres du PDF.</Header>
+      <Header title="Grammaire et conjugaison">{level === 'b2' ? 'Organisée selon les chapitres du PDF.' : `${level.toUpperCase()} : une règle et ses exercices par séance, dans l’ordre des livrets.`}</Header>
       {course.chapters.filter((c) => course.rules.some((r) => r.chapter === c.id)).map((c) => (
         <section key={c.id} className="mb-5">
           <h2 className="mb-2 font-semibold">{c.title}</h2>

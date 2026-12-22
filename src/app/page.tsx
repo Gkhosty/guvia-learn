@@ -1,89 +1,112 @@
 'use client';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { BarChart, Header, Progress, Stat, Tabs } from '@/components/ui';
-import { course, exerciseById, ruleExercises, sentenceById, trackedIds, wordById } from '@/lib/content';
-import { ERROR_LABELS, type ErrorType } from '@/lib/correction';
+import { useRouter } from 'next/navigation';
+import { Logo } from '@/components/Brand';
+import { Progress, Stat } from '@/components/ui';
+import summary from '@/data/summary.json';
+import { APP_NAME, TAGLINE } from '@/lib/brand';
+import { AVAILABLE, LEVELS, levelInfo, levelOfItem, levelOfSession, type AvailableLevel } from '@/lib/levels';
 import { buildCards, statusOf } from '@/lib/srs';
-import { buckets, formatDuration, meanAccuracy, totalMs, typingStats, type Period } from '@/lib/stats';
+import { formatDuration, meanAccuracy, totalMs } from '@/lib/stats';
 import { useStore } from '@/lib/store';
+import type { Mode } from '@/lib/types';
 
-export default function Dashboard() {
-  const { progress: { attempts, sessions }, device } = useStore();
-  const [period, setPeriod] = useState<Period>('jour');
-  const data = useMemo(() => {
-    const cards = buildCards(attempts);
-    const now = Date.now();
-    const seen = new Set(attempts.map((a) => a.itemId));
-    const errorTypes = new Map<string, number>();
-    const errorItems = new Map<string, number>();
-    for (const a of attempts) {
-      if (!a.correct && a.mode !== 'frappe') errorItems.set(a.itemId, (errorItems.get(a.itemId) ?? 0) + 1);
-      a.errors.forEach((e) => errorTypes.set(e, (errorTypes.get(e) ?? 0) + 1));
-    }
-    const top = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const status = (id: string) => statusOf(cards.get(id), now);
-    return {
-      seen: trackedIds.filter((id) => seen.has(id)).length,
-      words: course.words.filter((w) => seen.has(w.id)).length,
-      mastered: course.words.filter((w) => status(w.id) === 'maitrise').length,
-      rules: course.rules.filter((r) => ruleExercises(r.id).some((e) => seen.has(e.id))).length,
-      rulesMastered: course.rules.filter((r) => ruleExercises(r.id).every((e) => status(e.id) === 'maitrise')).length,
-      due: [...cards.keys()].filter((id) => status(id) === 'a-reviser').length,
-      errorTypes: top(errorTypes),
-      errorItems: top(errorItems),
-    };
-  }, [attempts]);
+const MODES: Record<Mode, [string, string]> = {
+  frappe: ['/frappe', 'Frappe'], dictee: ['/dictee', 'Dictée'], vocabulaire: ['/vocabulaire', 'Vocabulaire'],
+  grammaire: ['/grammaire', 'Grammaire'], revision: ['/revision', 'Révision'],
+};
+interface LevelSummary { total: number; ids?: string[]; chapters: { id: string; title: string; exercises: string[] }[]; rules: { title: string; exercises: string[] }[] }
+const SUMMARY = summary as Record<AvailableLevel, LevelSummary>;
 
-  const speed = typingStats(sessions, device);
-  const series = buckets(sessions, period, device);
-  const label = (id: string) => wordById.get(id)?.word ?? exerciseById.get(id)?.prompt ?? sentenceById.get(id)?.text ?? id;
-  const deviceName = device === 'tactile' ? 'clavier tactile' : 'clavier physique';
+export default function HomePage() {
+  const { progress: { attempts, sessions }, updateSettings, settings } = useStore();
+  const router = useRouter();
+  const cards = buildCards(attempts);
+  const now = Date.now();
+  const seen = new Set(attempts.map((a) => a.itemId));
+
+  const open = (level: AvailableLevel, href: string) => {
+    updateSettings({ level });
+    router.push(href);
+  };
+  const studied = (level: AvailableLevel) => {
+    const { ids } = SUMMARY[level];
+    // A2/B1 : le préfixe suffit (hors items de frappe libre) ; B2 : liste exacte des identifiants historiques.
+    return ids ? ids.filter((id) => seen.has(id)).length
+      : [...seen].filter((id) => levelOfItem(id) === level && !id.includes(':frappe-')).length;
+  };
+  const due = (level: AvailableLevel) => [...cards].filter(([id, c]) => levelOfItem(id) === level && statusOf(c, now) === 'a-reviser').length;
+  const last = sessions.at(-1);
+  const recommendations = AVAILABLE.map((level) => {
+    const count = due(level);
+    const next = SUMMARY[level].rules.find((r) => !r.exercises.some((id) => seen.has(id)));
+    return { level, count, next };
+  });
 
   return (
     <>
-      <Header title="Tableau de bord">{course.titre}</Header>
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/revision" className="btn-primary">🔁 Réviser ({data.due})</Link>
-        <Link href="/frappe" className="btn">⌨️ Taper</Link>
-        <Link href="/dictee" className="btn">🎧 Dictée</Link>
-      </div>
-      <div className="card space-y-3">
-        <Progress label="Progression globale (éléments étudiés)" value={data.seen} total={trackedIds.length} />
-        <Progress label="Mots étudiés" value={data.words} total={course.words.length} />
-        <Progress label="Mots maîtrisés" value={data.mastered} total={course.words.length} />
-        <Progress label="Règles étudiées" value={data.rules} total={course.rules.length} />
-        <Progress label="Règles maîtrisées" value={data.rulesMastered} total={course.rules.length} />
-        <p className="muted">Contenu du PDF intégré : {course.pages}/{course.pages} pages. <Link href="/couverture" className="underline">Rapport de couverture</Link></p>
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Stat label="Vitesse moyenne" value={`${speed.average} MPM`} hint={deviceName} />
-        <Stat label="Record" value={`${speed.record} MPM`} hint={deviceName} />
-        <Stat label="Précision moyenne" value={sessions.length ? `${meanAccuracy(sessions)} %` : '—'} />
-        <Stat label="Temps d’entraînement" value={formatDuration(totalMs(sessions))} />
-        <Stat label="Dictées réalisées" value={attempts.filter((a) => a.mode === 'dictee').length} />
+      <section className="rounded-2xl bg-[#05060a] p-5 text-center text-white">
+        <Logo className="mx-auto w-48 sm:w-60" />
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">{APP_NAME}</h1>
+        <p className="mt-1 text-slate-300">{TAGLINE}</p>
+        <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400">Frappe, dictée, vocabulaire, grammaire et révision espacée, à partir de supports de cours organisés par niveau.</p>
+        {last && (
+          <button type="button" className="btn-primary mt-4" onClick={() => open(levelOfSession(last), MODES[last.mode][0])}>
+            ▶ Reprendre : {levelOfSession(last).toUpperCase()} · {MODES[last.mode][1]}
+          </button>
+        )}
+      </section>
+
+      <h2 className="mt-6 mb-2 text-lg font-semibold">Choisis ton niveau</h2>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {LEVELS.map((l) => (
+          <li key={l.id} className={`card ${l.available ? '' : 'border-dashed opacity-60'} ${settings.level === l.id ? '!border-indigo-500' : ''}`}>
+            <p className="text-2xl font-bold">{l.code}</p>
+            <p className="text-sm">{l.label}</p>
+            {l.available ? (
+              <>
+                <div className="mt-3"><Progress label="Progression" value={studied(l.id)} total={SUMMARY[l.id].total} /></div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" className="btn-primary" onClick={() => open(l.id, '/bibliotheque')}>Chapitres</button>
+                  <button type="button" className="btn" onClick={() => open(l.id, '/grammaire')}>Exercices</button>
+                  <button type="button" className="btn" onClick={() => open(l.id, '/dictee')}>Dictée</button>
+                </div>
+              </>
+            ) : <p className="mt-3 inline-block rounded-full border border-slate-400 px-3 py-1 text-sm">Bientôt disponible</p>}
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-6 mb-2 text-lg font-semibold">Recommandé pour toi</h2>
+      <ul className="space-y-2">
+        {recommendations.map(({ level, count, next }) => (
+          <li key={level} className="card flex flex-wrap items-center justify-between gap-2 !p-3">
+            <span className="min-w-0"><strong>{levelInfo(level).code}</strong> · {count ? `${count} élément(s) à réviser` : next ? `Prochaine séance : ${next.title}` : 'Toutes les séances ont été commencées'}</span>
+            <button type="button" className="btn" onClick={() => open(level, count ? '/revision' : '/grammaire')}>{count ? 'Réviser' : 'Ouvrir'}</button>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-6 mb-2 text-lg font-semibold">Statistiques générales</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Séances" value={sessions.length} />
+        <Stat label="Temps total" value={formatDuration(totalMs(sessions))} />
+        <Stat label="Précision" value={sessions.length ? `${meanAccuracy(sessions)} %` : '—'} />
+        <Stat label="Dictées" value={attempts.filter((a) => a.mode === 'dictee').length} />
       </div>
-      <div className="mt-4 space-y-3">
-        <Tabs label="Période des graphiques" value={period} onChange={setPeriod} options={[['jour', 'Jour'], ['semaine', 'Semaine'], ['mois', 'Mois']]} />
-        <BarChart title="Temps d’entraînement" unit="min" data={series.map((b) => ({ label: b.label, value: b.minutes }))} />
-        <BarChart title="Précision" unit="%" data={series.map((b) => ({ label: b.label, value: b.accuracy }))} />
-        <BarChart title={`Vitesse de frappe (${deviceName})`} unit="MPM" data={series.filter((b) => b.wpm > 0).map((b) => ({ label: b.label, value: b.wpm }))} />
-      </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <section className="card">
-          <h2 className="font-semibold">Types d’erreurs fréquents</h2>
-          {data.errorTypes.length === 0 ? <p className="muted">Aucune erreur enregistrée.</p> : (
-            <ul>{data.errorTypes.map(([type, n]) => <li key={type} className="flex justify-between"><span>{ERROR_LABELS[type as ErrorType] ?? type}</span><span>{n}</span></li>)}</ul>
-          )}
-        </section>
-        <section className="card">
-          <h2 className="font-semibold">Éléments les plus ratés</h2>
-          {data.errorItems.length === 0 ? <p className="muted">Aucune erreur enregistrée.</p> : (
-            <ul>{data.errorItems.map(([id, n]) => <li key={id} className="flex justify-between gap-2"><span className="truncate">{label(id)}</span><span>{n}×</span></li>)}</ul>
-          )}
-        </section>
-      </div>
+      <p className="mt-2"><Link href="/tableau-de-bord" className="underline">Voir le tableau de bord détaillé</Link></p>
+
+      <h2 className="mt-6 mb-2 text-lg font-semibold">Dernières séances</h2>
+      {sessions.length === 0 ? <p className="card">Aucune séance pour le moment. Choisis un niveau pour commencer.</p> : (
+        <ul className="space-y-2">
+          {sessions.slice(-4).reverse().map((s) => (
+            <li key={s.id} className="card flex justify-between gap-2 !p-3 text-sm">
+              <span><strong>{levelOfSession(s).toUpperCase()}</strong> · {MODES[s.mode][1]} · {s.accuracy} %</span>
+              <time className="muted">{new Date(s.ts).toLocaleDateString('fr-FR')}</time>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
