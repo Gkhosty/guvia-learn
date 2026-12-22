@@ -15,13 +15,14 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
 }
 
 /**
- * Prépare l'import d'une sauvegarde : les événements antérieurs à un effacement sont restaurés
- * sous un identifiant dérivé (importer deux fois le même fichier ne crée pas de doublon).
+ * Prépare l'import d'une sauvegarde : un import ajoute, il ne supprime jamais. La réinitialisation du
+ * fichier est donc ignorée, et les événements antérieurs à un effacement local sont restaurés sous un
+ * identifiant dérivé (importer deux fois le même fichier ne crée pas de doublon).
  */
 export function restore(backup: Progress, resetAt: number, now: number): Progress {
   const revive = <T extends Event>(e: T): T =>
     effectiveTs(e) > resetAt ? e : { ...e, id: `${e.id.split('~')[0]}~${resetAt}`.slice(0, 64), rev: Math.max(now, resetAt + 1) };
-  return { resetAt: backup.resetAt > resetAt ? backup.resetAt : resetAt, attempts: backup.attempts.map(revive), sessions: backup.sessions.map(revive) };
+  return { resetAt, attempts: backup.attempts.map(revive), sessions: backup.sessions.map(revive) };
 }
 
 const str = (v: unknown, max = 2000): v is string => typeof v === 'string' && v.length <= max;

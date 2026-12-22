@@ -310,6 +310,11 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(BASE + '/')
     expect(page.locator('h1')).to_be_visible()
+    page.get_by_role('button', name='Exercices').first.click()
+    expect(page.get_by_role('heading', level=1)).to_have_text('Exercices')
+    check('accueil : « Exercices » ouvre la page Exercices', True)
+    page.goto(BASE + '/')
+    expect(page.locator('h1')).to_be_visible()
     check('nouvel apprenant : aucun chiffre à zéro', page.get_by_text('Objectif du jour').count() == 0 and page.get_by_text('Dernières séances').count() == 0)
 
     page.goto(BASE + '/bibliotheque/a2-m1-s1')
@@ -337,6 +342,32 @@ with sync_playwright() as p:
     expect(mobile.get_by_role('link', name='Paramètres')).to_have_count(0)
     check('menu « Plus » fermé par Échap', True)
     check('refonte : aucune erreur JavaScript', not errors, str(errors[:3]))
+
+    narrow = browser.new_context(viewport={'width': 360, 'height': 700}, locale='fr-FR').new_page()
+    hidden = []
+    for route in ['/frappe', '/dictee', '/revision', '/vocabulaire', '/tableau-de-bord', '/parametres']:
+        narrow.goto(BASE + route)
+        expect(narrow.locator('main [role=group], main [role=toolbar]').first).to_be_visible()
+        hidden += [(route, label) for label in narrow.evaluate("""() => [...document.querySelectorAll('main [role=group], main [role=toolbar]')]
+            .filter((g) => g.scrollWidth > g.clientWidth + 1).map((g) => g.getAttribute('aria-label'))""")]
+    check('360 px : aucun choix caché', not hidden, str(hidden))
+
+    for reset_at in [4102444800000, 10**15]:
+        narrow.goto(BASE + '/dictee')
+        answer = narrow.get_by_label('Écris ce que tu entends')
+        answer.fill('essai')
+        answer.press('Enter')
+        narrow.goto(BASE + '/historique')
+        narrow.wait_for_timeout(500)
+        before = narrow.locator('main').inner_text()
+        narrow.goto(BASE + '/parametres')
+        narrow.locator('input[type=file]').set_input_files(files=[{'name': 'piege.json', 'mimeType': 'application/json',
+            'buffer': ('{"resetAt":%d,"attempts":[],"sessions":[]}' % reset_at).encode()}])
+        expect(narrow.get_by_text('Sauvegarde fusionnée')).to_be_visible()
+        narrow.goto(BASE + '/historique')
+        narrow.wait_for_timeout(500)
+        after = narrow.locator('main').inner_text()
+        check(f'import piégé ({reset_at}) : historique conservé', 'Aucune séance' not in after and after == before, after[:120])
 
     browser.close()
 

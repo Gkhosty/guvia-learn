@@ -49,7 +49,7 @@ export function AccentBar() {
     (e.currentTarget.children[next] as HTMLButtonElement).focus();
   };
   return (
-    <div role="toolbar" aria-label="Caractères accentués" onKeyDown={move} className="my-2 flex gap-1 overflow-x-auto p-0.5">
+    <div role="toolbar" aria-label="Caractères accentués" onKeyDown={move} className="my-2 flex flex-wrap gap-1 p-0.5">
       {ACCENTS.map((c, i) => <button type="button" key={c} tabIndex={i === current ? 0 : -1} onFocus={() => setCurrent(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => insert(c)} className="btn min-w-11 !px-2">{c}</button>)}
     </div>
   );

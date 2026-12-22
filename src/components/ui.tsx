@@ -23,7 +23,7 @@ export const Progress = ({ value, total, label }: { value: number; total: number
 
 export function Tabs<T extends string | number>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex gap-2 overflow-x-auto p-0.5 wide:flex-wrap">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2 p-0.5">
       {options.map(([v, text]) => <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)} className={`btn shrink-0 whitespace-nowrap ${v === value ? 'btn-active' : ''}`}>{text}</button>)}
     </div>
   );

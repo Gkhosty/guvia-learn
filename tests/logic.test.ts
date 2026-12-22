@@ -94,6 +94,14 @@ describe('statistiques et sauvegarde', () => {
     expect(once.attempts[0]!.ts).toBe(10);
     expect(mergeProgress(once, restore(backup, 20, 40)).attempts).toHaveLength(1);
   });
+  it('ne supprime rien quand la sauvegarde a été remise à zéro plus récemment', () => {
+    const local = { resetAt: 0, attempts: [attempt(10, true)], sessions: [] };
+    for (const resetAt of [20, 1e15]) {
+      const merged = mergeProgress(local, restore({ resetAt, attempts: [], sessions: [] }, local.resetAt, 30));
+      expect(merged.attempts).toHaveLength(1);
+      expect(merged.resetAt).toBe(0);
+    }
+  });
   it('refuse une sauvegarde corrompue', () => {
     expect(() => parseBackup('{"resetAt":0,"attempts":[{"id":1}],"sessions":[]}')).toThrow();
   });

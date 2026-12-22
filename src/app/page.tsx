@@ -88,7 +88,7 @@ export default function HomePage() {
                 <div className="mt-3"><Progress label="Progression" value={studied(l.id)} total={SUMMARY[l.id].total} /></div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" className="btn-primary" onClick={() => open(l.id, '/bibliotheque')}>Chapitres</button>
-                  <button type="button" className="btn" onClick={() => open(l.id, '/grammaire')}>Exercices</button>
+                  <button type="button" className="btn" onClick={() => open(l.id, '/entrainement')}>Exercices</button>
                   <button type="button" className="btn" onClick={() => open(l.id, '/dictee')}>Dictée</button>
                 </div>
               </>
