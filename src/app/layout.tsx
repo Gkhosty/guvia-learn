@@ -1,0 +1,19 @@
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import Shell from '@/components/Shell';
+import { StoreProvider } from '@/lib/store';
+import './globals.css';
+
+export const metadata: Metadata = { title: 'Français B2', description: 'Apprendre le français B2 : frappe, dictée, vocabulaire, grammaire.' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content', viewportFit: 'cover' };
+
+const themeScript = `try{var t=JSON.parse(localStorage.getItem('fr-b2-settings')||'{}').theme;if(t==='sombre'||(t!=='clair'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fr" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body><StoreProvider><Shell>{children}</Shell></StoreProvider></body>
+    </html>
+  );
+}
