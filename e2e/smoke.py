@@ -12,6 +12,18 @@ VIEWPORTS = {'ordinateur': (1366, 850, False), 'tablette': (820, 1180, True), 'm
 results = []
 
 
+def diagnostic(page):
+    """Écran et réponses réellement enregistrées, pour comprendre un échec qui ne se reproduit pas en local."""
+    stored = page.evaluate("""() => new Promise((resolve) => {
+        const open = indexedDB.open('fr-b2', 1);
+        open.onsuccess = () => {
+            const all = open.result.transaction('attempts').objectStore('attempts').getAll();
+            all.onsuccess = () => resolve(all.result.map((a) => [a.mode, a.correct, a.itemId]));
+        };
+    })""")
+    return f"écran={page.locator('main').inner_text()[:300]!r} réponses={stored}"
+
+
 def vu(locator):
     """Attend l'affichage (un contrôle immédiat échoue au hasard sur une machine lente)."""
     try:
@@ -116,7 +128,8 @@ with sync_playwright() as p:
     page.goto(BASE + '/revision')
     page.get_by_role('button', name='Mes erreurs').click()
     start = page.get_by_role('button', name='Commencer')
-    check('révision : les erreurs sont proposées', start.is_enabled(), start.text_content())
+    proposed = vu(start)
+    check('révision : les erreurs sont proposées', proposed, start.text_content() if proposed else diagnostic(page))
     page.reload()
     page.goto(BASE + '/historique')
     expect(page.locator('h1')).to_be_visible()
