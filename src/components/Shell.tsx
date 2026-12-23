@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { APP_NAME, TAGLINE } from '@/lib/brand';
 import { LevelContent } from '@/lib/content-loader';
 import { LEVELS, levelOfLesson, type AvailableLevel } from '@/lib/levels';
-import { HOME, LIBRARY, OTHER, PRACTICE, PROGRESS, REVIEW, type NavLink } from '@/lib/nav';
+import { CIVIC, HOME, LIBRARY, OTHER, PRACTICE, PROGRESS, REVIEW, type NavLink } from '@/lib/nav';
 import { useStore } from '@/lib/store';
 import { Icon } from './Icon';
 import { Wordmark } from './Brand';
@@ -34,8 +34,8 @@ export function LevelSwitcher() {
   );
 }
 
-const GROUPS: [string, NavLink[]][] = [['', [HOME]], ['Apprendre', [LIBRARY]], ['S’entraîner', [...PRACTICE, REVIEW]], ['Mes progrès', PROGRESS], ['', OTHER]];
-const MORE = [...PROGRESS, ...OTHER];
+const GROUPS: [string, NavLink[]][] = [['', [HOME]], ['Apprendre', [LIBRARY, CIVIC]], ['S’entraîner', [...PRACTICE, REVIEW]], ['Mes progrès', PROGRESS], ['', OTHER]];
+const MORE = [CIVIC, ...PROGRESS, ...OTHER];
 const matches = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
 export default function Shell({ children }: { children: ReactNode }) {
@@ -83,7 +83,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900">
           <Link href="/" aria-label={`${APP_NAME}, accueil`} className="wide:hidden"><Wordmark /></Link>
           <p className="muted hidden wide:block">{TAGLINE}</p>
-          {ready && <LevelSwitcher />}
+          {ready && !path.startsWith('/civique') && <LevelSwitcher />}
         </header>
         <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-4xl px-4 pt-4 pb-6">
           {error && <p role="alert" className="mb-4 rounded-xl bg-red-100 p-3 text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>}

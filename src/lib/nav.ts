@@ -4,6 +4,7 @@ export interface NavLink { href: string; icon: IconName; label: string; hint?: s
 
 export const HOME: NavLink = { href: '/', icon: 'home', label: 'Accueil' };
 export const LIBRARY: NavLink = { href: '/bibliotheque', icon: 'book', label: 'Bibliothèque', hint: 'Les leçons' };
+export const CIVIC: NavLink = { href: '/civique', icon: 'flag', label: 'Test civique', hint: 'Préparer l’examen civique' };
 export const REVIEW: NavLink = { href: '/revision', icon: 'repeat', label: 'Révision' };
 export const PRACTICE: NavLink[] = [
   { href: '/frappe', icon: 'keyboard', label: 'Frappe', hint: 'Écrire vite et sans faute' },

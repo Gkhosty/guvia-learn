@@ -96,6 +96,10 @@ export default function HomePage() {
           </li>
         ))}
       </ul>
+      <Link href="/civique" className="card mt-3 block hover:border-indigo-400">
+        <span className="block font-semibold">Test civique</span>
+        <span className="muted">Leçons, séries de questions et examen blanc de 40 questions.</span>
+      </Link>
 
       {!newcomer && (<>
       <h2 className="mt-6 mb-2 text-lg font-semibold">Recommandé pour toi</h2>

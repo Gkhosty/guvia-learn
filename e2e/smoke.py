@@ -7,7 +7,7 @@ BASE = os.environ.get('BASE_URL', 'http://localhost:3000')
 SHOTS = Path(__file__).parent / 'captures'
 SHOTS.mkdir(exist_ok=True)
 ROUTES = ['/', '/frappe', '/dictee', '/revision', '/vocabulaire', '/grammaire', '/bibliotheque', '/bibliotheque/ch2',
-          '/bibliotheque/a2-m1-s1', '/bibliotheque/b1-m2-s3', '/tableau-de-bord', '/historique', '/couverture', '/a-propos', '/parametres', '/entrainement', '/confidentialite', '/accessibilite']
+          '/bibliotheque/a2-m1-s1', '/bibliotheque/b1-m2-s3', '/tableau-de-bord', '/historique', '/couverture', '/a-propos', '/parametres', '/entrainement', '/confidentialite', '/accessibilite', '/civique', '/civique/1', '/civique/examen']
 VIEWPORTS = {'ordinateur': (1366, 850, False), 'tablette': (820, 1180, True), 'mobile': (390, 844, True), 'mobile-paysage': (844, 390, True)}
 results = []
 
@@ -342,6 +342,37 @@ with sync_playwright() as p:
     expect(mobile.get_by_role('link', name='Paramètres')).to_have_count(0)
     check('menu « Plus » fermé par Échap', True)
     check('refonte : aucune erreur JavaScript', not errors, str(errors[:3]))
+
+    civic = browser.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR').new_page()
+    civic_errors = []
+    civic.on('pageerror', lambda e: civic_errors.append(str(e)))
+    civic.goto(BASE + '/civique/1')
+    first = civic.get_by_alt_text('Page 5 du livret du test civique')
+    expect(first).to_be_visible()
+    check('civique : la leçon s’affiche', first.evaluate('i => i.complete ? i.naturalWidth > 0 : new Promise(r => i.onload = () => r(true))'))
+    civic.get_by_role('button', name='M’entraîner').click()
+    for n in range(10):
+        civic.get_by_role('group', name='Réponses').get_by_role('button').first.click()
+        civic.get_by_role('button', name='Voir mon score' if n == 9 else 'Question suivante').click()
+    check('civique : série de 10 terminée', vu(civic.get_by_text('Série terminée')))
+    civic.goto(BASE + '/civique/examen')
+    civic.get_by_role('button', name='Examen du livret').click()
+    civic.get_by_role('group', name='Réponses').get_by_role('button').nth(3).click()
+    for n in range(39):
+        civic.get_by_role('button', name='Suivante').click()
+    civic.on('dialog', lambda d: d.accept())
+    civic.get_by_role('button', name='Terminer l’examen').click()
+    check('civique : examen noté (question 1 juste)', vu(civic.get_by_role('heading', name='Score : 1/40')))
+    civic.goto(BASE + '/civique')
+    check('civique : score conservé', vu(civic.get_by_text('Derniers scores : 1/40')))
+    civic.goto(BASE + '/civique')
+    civic.get_by_role('link', name='Taper les questions').click()
+    expect(civic.get_by_role('button', name='Test civique')).to_have_attribute('aria-pressed', 'true')
+    target = civic.get_by_test_id('cible').inner_text()
+    civic.get_by_label('Recopie la phrase').fill(target)
+    expect(civic.get_by_test_id('cible')).not_to_have_text(target)
+    check('frappe : question civique recopiée et comptée', '?' in target or '…' in target or '...' in target or ':' in target, target[:60])
+    check('civique : aucune erreur JavaScript', not civic_errors, str(civic_errors[:3]))
 
     narrow = browser.new_context(viewport={'width': 360, 'height': 700}, locale='fr-FR').new_page()
     hidden = []

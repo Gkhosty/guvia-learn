@@ -8,6 +8,7 @@ const PATHS = {
   pen: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  flag: 'M5 21V4h12l-2 4 2 4H5',
   info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7h.01',
   settings: 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4',
   menu: 'M4 6h16M4 12h16M4 18h16',

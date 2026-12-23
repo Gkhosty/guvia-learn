@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isAvailable, type AvailableLevel } from './levels';
+import { clearResults } from './civique-storage';
 import { effectiveTs, EMPTY, isSession, mergeProgress, restore } from './progress';
 import type { Attempt, Device, Progress, Session } from './types';
 
@@ -171,6 +172,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(async () => {
     await save({ ...EMPTY, resetAt: Date.now() });
     updateSettings({ lastLesson: null });
+    clearResults();
     await refresh();
     channel.current?.postMessage('update');
   }, [refresh, updateSettings]);

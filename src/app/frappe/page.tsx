@@ -3,13 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccentBar, inputProps } from '@/components/practice';
 import { Header, Stat, Tabs } from '@/components/ui';
 import type { Content } from '@/lib/content';
+import { QUESTIONS, typingText } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
 import { typingId } from '@/lib/levels';
 import { useStore } from '@/lib/store';
 import { countWords, normalizeInput, stripAccents } from '@/lib/text';
 import { accuracy, correctChars, countKeystrokes, wordSpans, wpm } from '@/lib/typing';
 
-type Level = 'simples' | 'complexes' | 'courtes' | 'longues' | 'paragraphes';
+type Level = 'simples' | 'complexes' | 'courtes' | 'longues' | 'paragraphes' | 'civique';
 interface Item { id: string; text: string; page: number }
 
 const shuffle = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
@@ -22,6 +23,10 @@ function pick({ course, sentences, ranges, level: cefr }: Content, level: Level)
     const chosen = shuffle(pool.filter((x) => isComplex(x.t) === (level === 'complexes'))).slice(0, 8);
     return { id: typingId(cefr, level), text: chosen.map((x) => x.t).join(' '), page: chosen[0]!.page };
   }
+  if (level === 'civique') {
+    const q = shuffle(QUESTIONS)[0]!;
+    return { id: typingId(cefr, level), text: typingText(q), page: q.page };
+  }
   const size = ranges[level];
   return shuffle(sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!))[0]!;
 }
@@ -31,7 +36,8 @@ const ZERO = { typed: 0, wrong: 0, chars: 0, words: 0 };
 export default function TypingPage() {
   const { addAttempt, addSession, device } = useStore();
   const content = useContent();
-  const [level, setLevel] = useState<Level>('courtes');
+  // La page n'est rendue que dans le navigateur (après chargement de la progression).
+  const [level, setLevel] = useState<Level>(() => (window.location.search.includes('civique') ? 'civique' : 'courtes'));
   const [limit, setLimit] = useState(60);
   const [item, setItem] = useState<Item | null>(null);
   const [value, setValue] = useState('');
@@ -102,7 +108,7 @@ export default function TypingPage() {
     <>
       <Header title="Vitesse de frappe">Le chronomètre démarre à la première frappe. Mesure en cours : {device === 'tactile' ? 'clavier tactile' : 'clavier physique'}.</Header>
       <div className="mb-3 space-y-2">
-        <Tabs label="Niveau" value={level} onChange={setLevel} options={[['simples', 'Mots simples'], ['complexes', 'Mots complexes'], ['courtes', 'Phrases courtes'], ['longues', 'Phrases longues'], ['paragraphes', 'Paragraphes']]} />
+        <Tabs label="Niveau" value={level} onChange={setLevel} options={[['simples', 'Mots simples'], ['complexes', 'Mots complexes'], ['courtes', 'Phrases courtes'], ['longues', 'Phrases longues'], ['paragraphes', 'Paragraphes'], ['civique', 'Test civique']]} />
         <Tabs label="Durée" value={limit} onChange={setLimit} options={[[30, '30 s'], [60, '1 min'], [120, '2 min'], [300, '5 min'], [0, 'Sans limite']]} />
       </div>
       <div className="mb-3 grid grid-cols-5 gap-1 sm:gap-2">
