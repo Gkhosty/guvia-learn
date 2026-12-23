@@ -343,6 +343,21 @@ with sync_playwright() as p:
     check('menu « Plus » fermé par Échap', True)
     check('refonte : aucune erreur JavaScript', not errors, str(errors[:3]))
 
+    # Écriture en base interrompue (navigation trop rapide) : la réponse doit être récupérée au chargement suivant.
+    coupe = browser.new_context(locale='fr-FR').new_page()
+    coupe.goto(BASE + '/grammaire')
+    coupe.get_by_role('button', name='2.1 Les temps du passé').click()
+    coupe.get_by_label('Réponse 1').fill('pleuvait')
+    coupe.get_by_label('Réponse 2').fill('suis sorti')
+    coupe.evaluate("() => { IDBObjectStore.prototype.put = function () { this.transaction.abort(); }; }")
+    coupe.get_by_role('button', name='Valider').click()
+    expect(coupe.get_by_text('✅ Correct')).to_be_visible()
+    coupe.goto(BASE + '/revision')
+    coupe.get_by_role('button', name='Mes erreurs').wait_for()
+    coupe.wait_for_timeout(500)
+    check('persistance : réponse récupérée après une écriture interrompue', "'grammaire', True" in diagnostic(coupe), diagnostic(coupe))
+    check('persistance : journal vidé après récupération', coupe.evaluate("Object.keys(localStorage).every(k => !k.startsWith('fr-b2-journal-'))"))
+
     civic = browser.new_context(viewport={'width': 390, 'height': 844}, locale='fr-FR').new_page()
     civic_errors = []
     civic.on('pageerror', lambda e: civic_errors.append(str(e)))

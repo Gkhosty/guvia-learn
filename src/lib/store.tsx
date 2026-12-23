@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isAvailable, type AvailableLevel } from './levels';
 import { clearResults } from './civique-storage';
-import { effectiveTs, EMPTY, isSession, mergeProgress, restore } from './progress';
+import { effectiveTs, EMPTY, isAttempt, isSession, mergeProgress, restore } from './progress';
 import type { Attempt, Device, Progress, Session } from './types';
 
 export interface Settings { theme: 'auto' | 'clair' | 'sombre'; rate: number; voice: string; device: 'auto' | Device; level: AvailableLevel;
@@ -36,17 +36,44 @@ async function tx<T>(store: StoreName, mode: IDBTransactionMode, run: (s: IDBObj
 }
 
 export const PENDING_PREFIX = 'fr-b2-serie-';
+const JOURNAL_PREFIX = 'fr-b2-journal-';
 
-/** Récupère les séances interrompues (onglet fermé, rechargement) avant d'avoir été enregistrées. */
+/**
+ * IndexedDB abandonne une écriture non validée quand la page se ferme. L'élément est donc d'abord copié,
+ * de façon synchrone, dans localStorage (une clé par élément), puis retiré après validation.
+ */
+async function write(store: 'attempts' | 'sessions', value: Attempt | Session) {
+  const key = `${JOURNAL_PREFIX}${store}-${value.id}`;
+  const copy = JSON.stringify(value);
+  try {
+    localStorage.setItem(key, copy);
+  } catch {
+    // Stockage plein ou bloqué : on tente quand même IndexedDB, qui signalera son propre échec.
+  }
+  await tx(store, 'readwrite', (s) => void s.put(value));
+  // Une version plus récente du même élément, encore en cours d'écriture, garde sa copie.
+  if (localStorage.getItem(key) === copy) localStorage.removeItem(key);
+}
+
+function readEntry(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
+  } catch {
+    return null; // entrée abîmée : irrécupérable
+  }
+}
+
+/** Récupère les réponses et les séances dont l'écriture a été interrompue (navigation, onglet fermé). */
 async function recoverPending() {
-  for (const key of Object.keys(localStorage).filter((k) => k.startsWith(PENDING_PREFIX))) {
-    let session: unknown;
-    try {
-      session = JSON.parse(localStorage.getItem(key)!);
-    } catch {
-      session = null; // entrée abîmée : irrécupérable, elle est supprimée ci-dessous
+  for (const key of Object.keys(localStorage)) {
+    const journal = key.startsWith(JOURNAL_PREFIX);
+    if (!journal && !key.startsWith(PENDING_PREFIX)) continue;
+    const value = readEntry(key);
+    if (journal && key.startsWith(`${JOURNAL_PREFIX}attempts-`)) {
+      if (isAttempt(value)) await tx('attempts', 'readwrite', (s) => void s.put(value));
+    } else if (isSession(value)) {
+      await tx('sessions', 'readwrite', (s) => void s.put(value));
     }
-    if (isSession(session)) await tx('sessions', 'readwrite', (s) => void s.put(session));
     localStorage.removeItem(key);
   }
 }
@@ -139,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const persist = useCallback((store: 'attempts' | 'sessions', value: Attempt | Session) => {
     setProgress((p) => ({ ...p, [store]: [...p[store], value] }));
-    tx(store, 'readwrite', (s) => void s.put(value)).then(() => channel.current?.postMessage('update')).catch(report);
+    write(store, value).then(() => channel.current?.postMessage('update')).catch(report);
   }, [report]);
 
   const addAttempt = useCallback<Store['addAttempt']>((a) => persist('attempts', { ...a, id: uid(), ts: Date.now() }), [persist]);
@@ -147,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const saveSession = useCallback((session: Session) => {
     setProgress((p) => ({ ...p, sessions: [...p.sessions.filter((x) => x.id !== session.id), session] }));
-    tx('sessions', 'readwrite', (s) => void s.put(session)).then(() => channel.current?.postMessage('update')).catch(report);
+    write('sessions', session).then(() => channel.current?.postMessage('update')).catch(report);
   }, [report]);
 
   const updateSettings = useCallback<Store['updateSettings']>((patch) => {
