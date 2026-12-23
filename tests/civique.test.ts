@@ -4,7 +4,10 @@ import { BOOKLET_EXAM, mixedExam, pickSeries, QUESTIONS, SERIES_SIZE, THEMES, ty
 describe('test civique', () => {
   it('a des questions complètes et des identifiants uniques', () => {
     const all = [...QUESTIONS, ...BOOKLET_EXAM];
-    expect(QUESTIONS).toHaveLength(188);
+    expect(QUESTIONS).toHaveLength(395);
+    const official = QUESTIONS.filter((q) => q.source);
+    expect(official).toHaveLength(207);
+    for (const q of official) expect(q.source).toMatch(/^https:\/\//);
     expect(new Set(all.map((q) => q.id)).size).toBe(all.length);
     for (const q of all) {
       expect(q.question).not.toBe('');

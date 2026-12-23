@@ -17,6 +17,15 @@ function useResults() {
   return [results, refresh] as const;
 }
 
+function Source({ question }: { question: CivicQuestion }) {
+  if (!question.source) return null;
+  return (
+    <p className="muted mt-2 text-sm">Question officielle, réponse non officielle.{' '}
+      <a className="underline" href={question.source} target="_blank" rel="noopener noreferrer">Vérifier ({new URL(question.source).hostname.replace(/^www\./, '')})</a>
+    </p>
+  );
+}
+
 function Choices({ question, selected, reveal, onSelect }: { question: CivicQuestion; selected: number | undefined; reveal: boolean; onSelect: (i: number) => void }) {
   return (
     <div role="group" aria-label="Réponses" className="mt-3 flex flex-col gap-2">
@@ -40,7 +49,7 @@ export function CivicHome() {
   const [{ last, exams }] = useResults();
   return (
     <>
-      <Header title="Test civique">Pour s’entraîner à l’examen civique, d’après le livret « Réussir le test civique » (niveau A2).</Header>
+      <Header title="Test civique">Pour s’entraîner à l’examen civique, avec {QUESTIONS.length} questions : le livret « Réussir le test civique » (niveau A2) et la liste officielle pour la naturalisation.</Header>
       <section className="card mb-4">
         <h2 className="font-semibold">Examen blanc</h2>
         <p className="muted mt-1">40 questions, {EXAM_MINUTES} minutes. Il faut {PASS_SCORE} bonnes réponses.</p>
@@ -65,6 +74,7 @@ export function CivicHome() {
         })}
       </ul>
       <p className="muted mt-4">Ce n’est pas un document officiel. Les règles et les chiffres peuvent changer : vérifie sur <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F39426" target="_blank" rel="noopener">service-public.gouv.fr</a>.</p>
+      <p className="muted mt-1">Questions officielles : ministère de l’Intérieur. Réponses proposées, non officielles : <a className="underline" href="https://qcm-examen-civique-gratuit.fr/" target="_blank" rel="noopener">QCM Examen Civique Gratuit</a> (Licence Ouverte 2.0). Les mauvaises réponses de ces questions sont écrites pour Guvia Learn.</p>
       <p className="muted mt-1">Tes résultats du test civique restent sur cet appareil. Ils ne sont pas dans la sauvegarde exportée.</p>
     </>
   );
@@ -108,6 +118,7 @@ function Series({ theme }: { theme: number }) {
       {selected !== undefined && (
         <>
           <p role="status" className="mt-3 font-semibold">{selected === question.answer ? 'Correct' : `Raté. La bonne réponse est ${LETTERS[question.answer]}.`}</p>
+          <Source question={question} />
           <button type="button" className="btn-primary mt-2" onClick={() => { setIndex(index + 1); setSelected(undefined); }}>{index + 1 === series.length ? 'Voir mon score' : 'Question suivante'}</button>
         </>
       )}
@@ -215,6 +226,7 @@ export function CivicExam() {
             <p className="muted">Question {i + 1} · {answers[i] === undefined ? 'sans réponse' : 'ratée'}</p>
             <h2 className="mt-1 font-semibold">{q.question}</h2>
             <Choices question={q} selected={answers[i]} reveal onSelect={() => undefined} />
+            <Source question={q} />
           </section>
         ))}
       </>

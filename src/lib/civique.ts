@@ -1,9 +1,11 @@
 import data from '@/data/civique.json';
+import official from '@/data/civique-officiel.json';
 import type { CivicResults } from './civique-storage';
 
-export interface CivicQuestion { id: string; theme: number; situation: boolean; page: number; question: string; options: string[]; answer: number }
+export interface CivicQuestion { id: string; theme: number; situation: boolean; page: number; question: string; options: string[]; answer: number; /** Question officielle : page qui justifie la réponse proposée (non officielle). */ source?: string }
 
-export const QUESTIONS: CivicQuestion[] = data.questions;
+/** Livret, puis liste officielle « naturalisation » (ministère de l'Intérieur) avec réponses proposées par un tiers. */
+export const QUESTIONS: CivicQuestion[] = [...data.questions, ...official];
 export const BOOKLET_EXAM: CivicQuestion[] = data.exam;
 export const PASS_SCORE = 32;
 export const EXAM_MINUTES = 45;
