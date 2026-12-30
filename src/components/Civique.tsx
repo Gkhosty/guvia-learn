@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BOOKLET_EXAM, EXAM_MINUTES, mixedExam, PASS_SCORE, pickSeries, QUESTIONS, THEMES, type CivicQuestion,
 } from '@/lib/civique';
+import { draw } from '@/lib/draw';
 import { loadResults, saveResults, type CivicResults } from '@/lib/civique-storage';
 import { Header, Progress, Tabs } from './ui';
 
@@ -164,7 +165,7 @@ export function CivicExam() {
 
   const start = (mixed: boolean) => {
     saved.current = false;
-    setExam({ questions: mixed ? mixedExam() : BOOKLET_EXAM, mixed, end: Date.now() + EXAM_MINUTES * 60_000 });
+    setExam({ questions: mixed ? mixedExam(Math.random, (deck, pool, count) => draw(deck, pool, (q) => q.id, count)) : BOOKLET_EXAM, mixed, end: Date.now() + EXAM_MINUTES * 60_000 });
     setAnswers({});
     setIndex(0);
     setLeft(EXAM_MINUTES * 60);

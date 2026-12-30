@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react';
 import { DictationCard } from '@/components/practice';
 import { Header, Tabs } from '@/components/ui';
+import { shuffle } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
+import { textKey, uniqueBy } from '@/lib/draw';
 import { buildCards, byWeakness } from '@/lib/srs';
 import { useStore } from '@/lib/store';
 import { countWords } from '@/lib/text';
@@ -19,8 +21,8 @@ export default function DictationPage() {
 
   useEffect(() => {
     const [min, max] = ranges[level];
-    const ids = sentences.filter((s) => countWords(s.text) >= min && countWords(s.text) <= max).map((s) => s.id);
-    ids.sort(() => Math.random() - 0.5).sort(byWeakness(buildCards(progress.attempts)));
+    const ids = shuffle(uniqueBy(sentences.filter((s) => countWords(s.text) >= min && countWords(s.text) <= max), (s) => textKey(s.text)).map((s) => s.id))
+      .sort(byWeakness(buildCards(progress.attempts)));
     setQueue(ids);
     setIndex(0);
     // La file n'est recalculée qu'au changement de niveau, pas après chaque réponse.

@@ -2,7 +2,9 @@
 import { useMemo, useState } from 'react';
 import { WORD_KINDS, WordCard, type WordKind } from '@/components/practice';
 import { Header, Tabs } from '@/components/ui';
+import { shuffle } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
+import { textKey, uniqueBy } from '@/lib/draw';
 import { buildCards, byWeakness, statusOf, STATUS_LABELS } from '@/lib/srs';
 import { useStore } from '@/lib/store';
 import { stripAccents } from '@/lib/text';
@@ -24,8 +26,8 @@ export default function VocabularyPage() {
   const words = course.words.filter((w) => (!theme || w.theme === theme) && norm(w.word).includes(norm(search)));
 
   const start = (nextTheme = theme) => {
-    const ids = course.words.filter((w) => !nextTheme || w.theme === nextTheme).map((w) => w.id);
-    ids.sort(() => Math.random() - 0.5).sort(byWeakness(cards));
+    const list = uniqueBy(course.words.filter((w) => !nextTheme || w.theme === nextTheme), (w) => textKey(w.word));
+    const ids = shuffle(list.map((w) => w.id)).sort(byWeakness(cards));
     setQueue(ids);
     setIndex(0);
   };

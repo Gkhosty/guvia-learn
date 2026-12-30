@@ -24,6 +24,10 @@ describe('tirage sans répétition', () => {
     const words = Array.from({ length: 20 }, (_, i) => `m${i}`).concat('m0', 'm1');
     for (let turn = 0; turn < 10; turn++) expect(new Set(draw('w', words, id, 8, memory)).size).toBe(8);
   });
+  it('rend toujours le nombre demandé, même avec une petite liste', () => {
+    const memory = box();
+    for (let turn = 0; turn < 10; turn++) expect(new Set(draw('e', ['a', 'b', 'c', 'd', 'e'], id, 4, memory)).size).toBe(4);
+  });
   it('fonctionne même avec une mémoire abîmée', () => {
     const memory = box();
     memory.setItem('fr-b2-vus-t', '{oups');

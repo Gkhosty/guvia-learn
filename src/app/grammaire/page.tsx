@@ -4,7 +4,7 @@ import { ExerciseCard } from '@/components/practice';
 import { Blocks } from '@/components/Blocks';
 import { Header, Progress } from '@/components/ui';
 import { useContent } from '@/lib/content-loader';
-import { buildCards } from '@/lib/srs';
+import { buildCards, byWeakness } from '@/lib/srs';
 import { useStore } from '@/lib/store';
 import { useSeries } from '@/lib/useSeries';
 import type { Rule } from '@/lib/types';
@@ -22,7 +22,12 @@ function useMastery() {
 
 function RuleView({ rule, onBack }: { rule: Rule; onBack: () => void }) {
   const { ruleExercises, ruleSections } = useContent();
-  const list = ruleExercises(rule.id);
+  const { progress } = useStore();
+  // Ordre fixé à l'ouverture : à revoir, puis jamais faits (dans l'ordre du livret), puis réussis.
+  const [list] = useState(() => {
+    const byId = new Map(ruleExercises(rule.id).map((e) => [e.id, e]));
+    return [...byId.keys()].sort(byWeakness(buildCards(progress.attempts))).map((id) => byId.get(id)!);
+  });
   const [index, setIndex] = useState(0);
   const record = useSeries('grammaire');
   const exercise = list[index % list.length]!;

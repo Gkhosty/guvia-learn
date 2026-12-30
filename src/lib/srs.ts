@@ -45,11 +45,12 @@ export function statusOf(card: Card | undefined, now: number): Status {
   return card.level >= INTERVALS.length ? 'maitrise' : 'apprentissage';
 }
 
-/** Les éléments les plus souvent ratés, puis les moins maîtrisés, d'abord. */
-export function byWeakness(cards: Map<string, Card>) {
-  const score = (id: string) => {
-    const c = cards.get(id);
-    return c ? (c.errors / c.total) * 10 + c.errors - c.level : 0;
+/** D'abord les éléments à revoir, puis les nouveaux, puis les réussis dont l'échéance est la plus proche. */
+export function byWeakness(cards: Map<string, Card>, now = Date.now()) {
+  const rank = (c: Card | undefined) => (!c ? 1 : c.due <= now ? 0 : 2);
+  return (a: string, b: string) => {
+    const x = cards.get(a);
+    const y = cards.get(b);
+    return rank(x) - rank(y) || (x?.due ?? 0) - (y?.due ?? 0);
   };
-  return (a: string, b: string) => score(b) - score(a);
 }

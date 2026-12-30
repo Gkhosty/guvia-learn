@@ -39,9 +39,15 @@ export function pickSeries(theme: number, last: CivicResults['last'], random = M
 }
 
 /** Examen mélangé : 40 questions dont 12 mises en situation, avec la répartition par thème. */
-export function mixedExam(random = Math.random) {
+export function mixedExam(
+  random = Math.random,
+  take = (_deck: string, pool: CivicQuestion[], count: number) => shuffle(pool, random).slice(0, count),
+) {
   return THEMES.flatMap((t) => {
-    const pool = shuffle(QUESTIONS.filter((q) => q.theme === t.id), random);
-    return [...pool.filter((q) => !q.situation).slice(0, t.quota - t.situations), ...pool.filter((q) => q.situation).slice(0, t.situations)];
+    const pool = QUESTIONS.filter((q) => q.theme === t.id);
+    return [
+      ...take(`examen-${t.id}`, pool.filter((q) => !q.situation), t.quota - t.situations),
+      ...take(`examen-situations-${t.id}`, pool.filter((q) => q.situation), t.situations),
+    ];
   });
 }

@@ -5,7 +5,7 @@ import { Header, Stat, Tabs } from '@/components/ui';
 import type { Content } from '@/lib/content';
 import { QUESTIONS, typingText } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
-import { draw } from '@/lib/draw';
+import { draw, textKey } from '@/lib/draw';
 import { typingId } from '@/lib/levels';
 import { useStore } from '@/lib/store';
 import { countWords, normalizeInput, stripAccents } from '@/lib/text';
@@ -21,7 +21,7 @@ function pick({ course, sentences, ranges, level: cefr }: Content, level: Level)
   if (level === 'simples' || level === 'complexes') {
     const pool = course.words.flatMap((w) =>
       w.word.replace(/\([^)]*\)/g, '').split(/\s+|'/).filter((t) => t.length > 2 && !t.includes('/')).map((t) => ({ t, page: w.page })));
-    const chosen = draw(deck, pool.filter((x) => isComplex(x.t) === (level === 'complexes')), (x) => x.t, 8);
+    const chosen = draw(deck, pool.filter((x) => isComplex(x.t) === (level === 'complexes')), (x) => textKey(x.t), 8);
     return { id: typingId(cefr, level), text: chosen.map((x) => x.t).join(' '), page: chosen[0]!.page };
   }
   if (level === 'civique') {
@@ -29,7 +29,7 @@ function pick({ course, sentences, ranges, level: cefr }: Content, level: Level)
     return { id: typingId(cefr, level), text: typingText(q), page: q.page };
   }
   const size = ranges[level];
-  return draw(deck, sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!), (s) => s.id)[0]!;
+  return draw(deck, sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!), (s) => textKey(s.text))[0]!;
 }
 
 const ZERO = { typed: 0, wrong: 0, chars: 0, words: 0 };

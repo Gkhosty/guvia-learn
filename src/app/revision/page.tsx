@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { DictationCard, ExerciseCard, WordCard, type Grade } from '@/components/practice';
 import { Header, Tabs } from '@/components/ui';
+import { shuffle } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
 import { buildCards, byWeakness, statusOf, STATUS_LABELS, type Status } from '@/lib/srs';
 import { useStore } from '@/lib/store';
@@ -58,7 +59,7 @@ export default function ReviewPage() {
       </div>
       {!queue ? (
         <button type="button" className="btn-primary" disabled={!candidates.length}
-          onClick={() => setQueue([...candidates].sort(() => Math.random() - 0.5).sort(byWeakness(cards)))}>
+          onClick={() => setQueue(shuffle(candidates).sort(byWeakness(cards)))}>
           {candidates.length ? `Commencer (${candidates.length})` : 'Rien à réviser ici'}
         </button>
       ) : index < queue.length ? (
