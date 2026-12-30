@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isAvailable, type AvailableLevel } from './levels';
 import { clearResults } from './civique-storage';
+import { clearDecks } from './draw';
 import { effectiveTs, EMPTY, isAttempt, isSession, mergeProgress, restore } from './progress';
 import type { Attempt, Device, Progress, Session } from './types';
 
@@ -200,6 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await save({ ...EMPTY, resetAt: Date.now() });
     updateSettings({ lastLesson: null });
     clearResults();
+    clearDecks();
     await refresh();
     channel.current?.postMessage('update');
   }, [refresh, updateSettings]);

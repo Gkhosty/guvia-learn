@@ -5,6 +5,7 @@ import { Header, Stat, Tabs } from '@/components/ui';
 import type { Content } from '@/lib/content';
 import { QUESTIONS, typingText } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
+import { draw } from '@/lib/draw';
 import { typingId } from '@/lib/levels';
 import { useStore } from '@/lib/store';
 import { countWords, normalizeInput, stripAccents } from '@/lib/text';
@@ -13,22 +14,22 @@ import { accuracy, correctChars, countKeystrokes, wordSpans, wpm } from '@/lib/t
 type Level = 'simples' | 'complexes' | 'courtes' | 'longues' | 'paragraphes' | 'civique';
 interface Item { id: string; text: string; page: number }
 
-const shuffle = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5);
 const isComplex = (w: string) => w.length > 9 || stripAccents(w) !== w;
 
 function pick({ course, sentences, ranges, level: cefr }: Content, level: Level): Item {
+  const deck = `${level === 'civique' ? '' : cefr}-${level}`;
   if (level === 'simples' || level === 'complexes') {
     const pool = course.words.flatMap((w) =>
       w.word.replace(/\([^)]*\)/g, '').split(/\s+|'/).filter((t) => t.length > 2 && !t.includes('/')).map((t) => ({ t, page: w.page })));
-    const chosen = shuffle(pool.filter((x) => isComplex(x.t) === (level === 'complexes'))).slice(0, 8);
+    const chosen = draw(deck, pool.filter((x) => isComplex(x.t) === (level === 'complexes')), (x) => x.t, 8);
     return { id: typingId(cefr, level), text: chosen.map((x) => x.t).join(' '), page: chosen[0]!.page };
   }
   if (level === 'civique') {
-    const q = shuffle(QUESTIONS)[0]!;
+    const q = draw(deck, QUESTIONS, (x) => x.id)[0]!;
     return { id: typingId(cefr, level), text: typingText(q), page: q.page };
   }
   const size = ranges[level];
-  return shuffle(sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!))[0]!;
+  return draw(deck, sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!), (s) => s.id)[0]!;
 }
 
 const ZERO = { typed: 0, wrong: 0, chars: 0, words: 0 };
