@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccentBar, inputProps } from '@/components/practice';
 import { Header, Stat, Tabs } from '@/components/ui';
+import extraB2 from '@/data/b2-frappe.json';
 import type { Content } from '@/lib/content';
 import { QUESTIONS, typingText } from '@/lib/civique';
 import { useContent } from '@/lib/content-loader';
@@ -28,8 +29,10 @@ function pick({ course, sentences, ranges, level: cefr }: Content, level: Level)
     const q = draw(deck, QUESTIONS, (x) => x.id)[0]!;
     return { id: typingId(cefr, level), text: typingText(q), page: q.page };
   }
-  const size = ranges[level];
-  return draw(deck, sentences.filter((s) => countWords(s.text) >= size[0]! && countWords(s.text) <= size[1]!), (s) => textKey(s.text))[0]!;
+  const [min, max] = ranges[level] as [number, number];
+  // B2 : le livret a peu de textes longs. Ces textes ne servent qu'à la frappe, hors progression par chapitre.
+  const extra = cefr === 'b2' ? extraB2.map((x) => ({ id: typingId(cefr, level), text: x.text, page: 0 })) : [];
+  return draw(deck, [...sentences, ...extra].filter((s) => countWords(s.text) >= min && countWords(s.text) <= max), (s) => textKey(s.text))[0]!;
 }
 
 const ZERO = { typed: 0, wrong: 0, chars: 0, words: 0 };
