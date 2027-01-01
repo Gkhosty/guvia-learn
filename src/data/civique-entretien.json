@@ -1,0 +1,786 @@
+[
+ {
+  "id": "ent-1",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Qui est le chef de l'État en France ?",
+  "options": [
+   "Le Président de la République",
+   "Le Premier ministre",
+   "Le président du Sénat",
+   "Le ministre de l'Intérieur"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-2",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Qui élit le Président de la République ?",
+  "options": [
+   "Les députés et les sénateurs",
+   "Les maires de France",
+   "Le Gouvernement",
+   "Les citoyens français, au suffrage universel direct"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-3",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Combien de mandats de suite un Président de la République peut-il faire au maximum ?",
+  "options": [
+   "Un",
+   "Trois",
+   "Deux",
+   "Il n'y a pas de limite"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-4",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui était Louis XIV ?",
+  "options": [
+   "Un empereur des Français",
+   "Un roi de France, appelé le Roi-Soleil",
+   "Un président de la République",
+   "Un philosophe des Lumières"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-5",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui était Jeanne d'Arc ?",
+  "options": [
+   "Une reine de France au XVIIIe siècle",
+   "Une héroïne du XVe siècle qui a libéré Orléans",
+   "Une résistante de la Seconde Guerre mondiale",
+   "Une écrivaine du XIXe siècle"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-6",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Que s'est-il passé en France en mai 1968 ?",
+  "options": [
+   "Un grand mouvement étudiant et social",
+   "La fin de la Seconde Guerre mondiale",
+   "L'abolition de la peine de mort",
+   "La naissance de la Ve République"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-7",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "En quelle année la France est-elle devenue une République pour la première fois ?",
+  "options": [
+   "1715",
+   "1870",
+   "1958",
+   "1792"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-8",
+  "theme": 5,
+  "situation": false,
+  "page": 0,
+  "question": "Quel sport compte le plus de licenciés en France ?",
+  "options": [
+   "Le cricket",
+   "Le baseball",
+   "Le football",
+   "Le hockey sur glace"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-9",
+  "theme": 3,
+  "situation": false,
+  "page": 0,
+  "question": "Un Français peut-il avoir une autre nationalité en plus ?",
+  "options": [
+   "Non, il doit toujours choisir",
+   "Oui, mais seulement avant 18 ans",
+   "Oui, la France accepte la double nationalité",
+   "Oui, mais seulement pour un pays européen"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-10",
+  "theme": 5,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle boisson est traditionnellement associée à la France ?",
+  "options": [
+   "Le saké",
+   "Le vin",
+   "La tequila",
+   "Le maté"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-11",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Laquelle est une langue régionale parlée en France ?",
+  "options": [
+   "Le breton",
+   "Le suédois",
+   "Le polonais",
+   "Le grec"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-12",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle ville est surnommée « la Ville Lumière » ?",
+  "options": [
+   "Marseille",
+   "Bordeaux",
+   "Nantes",
+   "Paris"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-13",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle est la deuxième ville de France par sa population ?",
+  "options": [
+   "Toulouse",
+   "Nice",
+   "Lille",
+   "Marseille"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-14",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle est la devise de l'Union européenne ?",
+  "options": [
+   "Liberté, Égalité, Fraternité",
+   "L'union fait la force",
+   "Unie dans la diversité",
+   "Un pour tous, tous pour un"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-15",
+  "theme": 3,
+  "situation": false,
+  "page": 0,
+  "question": "Que veut dire « mixité sociale » ?",
+  "options": [
+   "Les femmes et les hommes ont des écoles séparées",
+   "Des personnes de milieux sociaux différents vivent ensemble",
+   "Tout le monde a le même salaire",
+   "Chaque quartier est réservé à un métier"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-16",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Lequel de ces pays a une frontière terrestre avec la France métropolitaine ?",
+  "options": [
+   "La Belgique",
+   "Le Portugal",
+   "L'Autriche",
+   "Les Pays-Bas"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-17",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le plus grand pays de l'Union européenne par sa superficie ?",
+  "options": [
+   "La France",
+   "L'Allemagne",
+   "L'Italie",
+   "La Pologne"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-18",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "La France est-elle membre de l'OTAN ?",
+  "options": [
+   "Non, elle n'en a jamais fait partie",
+   "Non, seulement les pays d'Amérique en font partie",
+   "Elle est seulement observatrice",
+   "Oui, c'est l'un des membres fondateurs"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-19",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle est la place de la France au Conseil de sécurité de l'ONU ?",
+  "options": [
+   "Elle n'y siège jamais",
+   "Elle y siège un an sur dix",
+   "Elle est membre permanent",
+   "Elle est seulement observatrice"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-20",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Qui est le Président de la République en janvier 2027 ?",
+  "options": [
+   "Nicolas Sarkozy",
+   "Emmanuel Macron",
+   "François Hollande",
+   "Sébastien Lecornu"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-21",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle femme politique a porté la loi de 1975 autorisant l'IVG ?",
+  "options": [
+   "Simone de Beauvoir",
+   "Simone Veil",
+   "Olympe de Gouges",
+   "Marie Curie"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-22",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qu'est-ce que le Tour de France ?",
+  "options": [
+   "Une grande course cycliste",
+   "Un voyage officiel du Président",
+   "Une course de voitures au Mans",
+   "Un tournoi de tennis à Paris"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-23",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le chef-lieu de la région Occitanie ?",
+  "options": [
+   "Montpellier",
+   "Bordeaux",
+   "Perpignan",
+   "Toulouse"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-24",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le chef-lieu de la région Grand Est ?",
+  "options": [
+   "Metz",
+   "Reims",
+   "Strasbourg",
+   "Nancy"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-25",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le chef-lieu de la région Hauts-de-France ?",
+  "options": [
+   "Amiens",
+   "Calais",
+   "Lille",
+   "Arras"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-26",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle assemblée a adopté la Déclaration des droits de l'homme et du citoyen en 1789 ?",
+  "options": [
+   "Le Sénat",
+   "L'Assemblée nationale constituante",
+   "Le Conseil constitutionnel",
+   "Le Parlement européen"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-27",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "En quelle année la IIIe République a-t-elle été proclamée ?",
+  "options": [
+   "1870",
+   "1804",
+   "1848",
+   "1946"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-28",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a proclamé la IIIe République en 1870 ?",
+  "options": [
+   "Jules César",
+   "Jean Moulin",
+   "Charles de Gaulle",
+   "Léon Gambetta"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-29",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quels accords ont mis fin à la guerre d'Algérie en 1962 ?",
+  "options": [
+   "Les accords de Munich",
+   "Les accords de Schengen",
+   "Le traité de Versailles",
+   "Les accords d'Évian"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-30",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a été Président de la République de 2012 à 2017 ?",
+  "options": [
+   "Nicolas Sarkozy",
+   "Jacques Chirac",
+   "François Hollande",
+   "Valéry Giscard d'Estaing"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-31",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a été Président de la République de 2007 à 2012 ?",
+  "options": [
+   "François Hollande",
+   "Nicolas Sarkozy",
+   "François Mitterrand",
+   "Georges Pompidou"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-32",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Combien de députés siègent à l'Assemblée nationale ?",
+  "options": [
+   "577",
+   "348",
+   "101",
+   "720"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-33",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Combien de sénateurs siègent au Sénat ?",
+  "options": [
+   "348",
+   "577",
+   "101",
+   "27"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-34",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Où siège le Sénat ?",
+  "options": [
+   "Au palais Bourbon",
+   "Au palais de l'Élysée",
+   "À l'hôtel de Matignon",
+   "Au palais du Luxembourg"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-35",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle est la plus haute juridiction de l'ordre judiciaire ?",
+  "options": [
+   "Le tribunal de police",
+   "La préfecture",
+   "La Cour de cassation",
+   "La mairie"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-36",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Qu'est-ce que le Conseil économique, social et environnemental ?",
+  "options": [
+   "Un tribunal qui juge les ministres",
+   "Une assemblée qui donne des avis",
+   "Une banque publique",
+   "Un parti politique"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-37",
+  "theme": 2,
+  "situation": false,
+  "page": 0,
+  "question": "Qu'est-ce que la décentralisation ?",
+  "options": [
+   "Le déplacement de la capitale",
+   "Le transfert de compétences de l'État aux collectivités locales",
+   "La suppression des communes",
+   "Le pouvoir donné à une seule personne"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-38",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le plus long fleuve de France ?",
+  "options": [
+   "La Loire",
+   "La Seine",
+   "Le Rhône",
+   "La Garonne"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-39",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le chef-lieu de la région Normandie ?",
+  "options": [
+   "Caen",
+   "Le Havre",
+   "Cherbourg",
+   "Rouen"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-40",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quel est le chef-lieu de la région Bourgogne-Franche-Comté ?",
+  "options": [
+   "Besançon",
+   "Auxerre",
+   "Dijon",
+   "Belfort"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-41",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quelles montagnes séparent la France et l'Espagne ?",
+  "options": [
+   "Les Vosges",
+   "Le Jura",
+   "Les Pyrénées",
+   "Les Alpes"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-42",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Dans quel massif se trouve le volcan du puy de Dôme ?",
+  "options": [
+   "Les Alpes",
+   "Le Massif central",
+   "Les Pyrénées",
+   "Le Jura"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-43",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Quelle ville est surnommée « la capitale des Gaules » ?",
+  "options": [
+   "Lyon",
+   "Reims",
+   "Orléans",
+   "Dijon"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-44",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a écrit « Les Misérables » ?",
+  "options": [
+   "Émile Zola",
+   "Honoré de Balzac",
+   "Alexandre Dumas",
+   "Victor Hugo"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-45",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a écrit « Le Cid » ?",
+  "options": [
+   "Jean Racine",
+   "Molière",
+   "Jean de La Fontaine",
+   "Pierre Corneille"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-46",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a écrit « Candide » ?",
+  "options": [
+   "Diderot",
+   "Montesquieu",
+   "Voltaire",
+   "Victor Hugo"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-47",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a écrit « Du contrat social » ?",
+  "options": [
+   "Voltaire",
+   "Jean-Jacques Rousseau",
+   "Montesquieu",
+   "Albert Camus"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-48",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a peint « Impression, soleil levant » ?",
+  "options": [
+   "Claude Monet",
+   "Paul Cézanne",
+   "Eugène Delacroix",
+   "Auguste Renoir"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-49",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Lequel de ces films est un film français ?",
+  "options": [
+   "Intouchables",
+   "Titanic",
+   "Le Parrain",
+   "La vita è bella"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-50",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Qui a chanté « La Vie en rose » ?",
+  "options": [
+   "Maria Callas",
+   "Madonna",
+   "Céline Dion",
+   "Édith Piaf"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-51",
+  "theme": 4,
+  "situation": false,
+  "page": 0,
+  "question": "Dans quelle ville a lieu un célèbre festival de cinéma chaque année au printemps ?",
+  "options": [
+   "Lille",
+   "Rennes",
+   "Cannes",
+   "Dijon"
+  ],
+  "answer": 2
+ },
+ {
+  "id": "ent-52",
+  "theme": 5,
+  "situation": false,
+  "page": 0,
+  "question": "À quoi sert la Complémentaire santé solidaire ?",
+  "options": [
+   "À payer le loyer",
+   "À aider les personnes aux revenus modestes à payer leurs soins",
+   "À financer le permis de conduire",
+   "À remplacer le salaire pendant les vacances"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-53",
+  "theme": 5,
+  "situation": false,
+  "page": 0,
+  "question": "Qu'est-ce que le RSA ?",
+  "options": [
+   "Un impôt sur les logements",
+   "Une aide pour les personnes qui ont peu ou pas de revenus",
+   "Un diplôme professionnel",
+   "Un titre de transport"
+  ],
+  "answer": 1
+ },
+ {
+  "id": "ent-54",
+  "theme": 5,
+  "situation": false,
+  "page": 0,
+  "question": "Que veut dire « être au chômage » ?",
+  "options": [
+   "Ne pas avoir d'emploi et en chercher un",
+   "Être en congé payé",
+   "Être à la retraite",
+   "Travailler à domicile"
+  ],
+  "answer": 0
+ },
+ {
+  "id": "ent-55",
+  "theme": 3,
+  "situation": false,
+  "page": 0,
+  "question": "Qu'est-ce qui finance principalement la Sécurité sociale ?",
+  "options": [
+   "Les dons des particuliers",
+   "La loterie nationale",
+   "Les amendes routières",
+   "Les cotisations sociales et les impôts"
+  ],
+  "answer": 3
+ },
+ {
+  "id": "ent-56",
+  "theme": 3,
+  "situation": false,
+  "page": 0,
+  "question": "Qu'est-ce que la TVA ?",
+  "options": [
+   "Un impôt payé seulement par les propriétaires",
+   "Une aide versée aux familles",
+   "Une taxe payée quand on achète un produit ou un service",
+   "Une assurance pour la voiture"
+  ],
+  "answer": 2
+ }
+]

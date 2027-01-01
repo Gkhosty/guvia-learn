@@ -50,7 +50,7 @@ export function CivicHome() {
   const [{ last, exams }] = useResults();
   return (
     <>
-      <Header title="Test civique">Pour s’entraîner à l’examen civique, avec {QUESTIONS.length} questions : le livret « Réussir le test civique » (niveau A2) et la liste officielle pour la naturalisation.</Header>
+      <Header title="Test civique">Pour s’entraîner à l’examen civique, avec {QUESTIONS.length} questions : le livret « Réussir le test civique » (niveau A2), la liste officielle pour la naturalisation et des questions pour préparer l’entretien.</Header>
       <section className="card mb-4">
         <h2 className="font-semibold">Examen blanc</h2>
         <p className="muted mt-1">40 questions, {EXAM_MINUTES} minutes. Il faut {PASS_SCORE} bonnes réponses.</p>
@@ -75,7 +75,7 @@ export function CivicHome() {
         })}
       </ul>
       <p className="muted mt-4">Ce n’est pas un document officiel. Les règles et les chiffres peuvent changer : vérifie sur <a className="underline" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F39426" target="_blank" rel="noopener">service-public.gouv.fr</a>.</p>
-      <p className="muted mt-1">Questions officielles : ministère de l’Intérieur. Réponses proposées, non officielles : <a className="underline" href="https://qcm-examen-civique-gratuit.fr/" target="_blank" rel="noopener">QCM Examen Civique Gratuit</a> (Licence Ouverte 2.0). Les mauvaises réponses de ces questions sont écrites pour Guvia Learn.</p>
+      <p className="muted mt-1">Questions officielles : ministère de l’Intérieur. Réponses proposées, non officielles : <a className="underline" href="https://qcm-examen-civique-gratuit.fr/" target="_blank" rel="noopener">QCM Examen Civique Gratuit</a> (Licence Ouverte 2.0). Les mauvaises réponses de ces questions sont écrites pour Guvia Learn, comme les questions pour l’entretien.</p>
       <p className="muted mt-1">Tes résultats du test civique restent sur cet appareil. Ils ne sont pas dans la sauvegarde exportée.</p>
     </>
   );

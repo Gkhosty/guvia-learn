@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BOOKLET_EXAM, mixedExam, pickSeries, QUESTIONS, SERIES_SIZE, THEMES, typingText } from '@/lib/civique';
+import { textKey } from '@/lib/draw';
 
 describe('test civique', () => {
   it('a des questions complètes et des identifiants uniques', () => {
     const all = [...QUESTIONS, ...BOOKLET_EXAM];
-    expect(QUESTIONS).toHaveLength(395);
+    expect(QUESTIONS).toHaveLength(451);
+    expect(new Set(QUESTIONS.map((q) => textKey(q.question))).size).toBe(QUESTIONS.length);
     const official = QUESTIONS.filter((q) => q.source);
     expect(official).toHaveLength(207);
     for (const q of official) expect(q.source).toMatch(/^https:\/\//);
